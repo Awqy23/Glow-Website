@@ -3,15 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c0815">
-  <meta name="description" content="Glow Client für Minecraft Java. Lade den aktuellen Fabric-Build herunter und entdecke Weapon Studio, Item Glow, HUD und Atmosphere.">
-  <title>Glow Client · Minecraft Fabric</title>
+  <meta name="theme-color" content="#090811">
+  <meta name="description" content="Glow Client für Minecraft Java. Entdecke animierte 3D-Items, anpassbare HUDs, Item Glow und Atmosphere.">
+  <title>Glow Client — Minecraft Fabric</title>
   <link rel="icon" href="media/glow-logo.webp" type="image/webp">
   <link rel="stylesheet" href="style.css">
   <script src="gallery.js" defer></script>
 </head>
-<body>
+<body class="awaiting-download">
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="m8 16 11-11 1-3-3 1L6 14m-2-2 8 8m-7-3-3 3 2 2 3-3"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2c1 6 3.9 9 10 10-6.1 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18m-12 0v11m3-7h6m-6 3h4"/></symbol>
+    <symbol id="i-planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="11" ry="3" transform="rotate(-32 12 12)"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
   <a class="skip" href="#main">Zum Inhalt</a>
+
   <header class="top">
     <div class="shell nav">
       <a class="brand" href="#" aria-label="Glow Client Startseite">
@@ -23,124 +34,150 @@
         <a href="#galerie">Galerie</a>
         <a href="#installation">Installation</a>
       </nav>
-      <a class="nav-download" href="#installation">Download <span aria-hidden="true">↓</span></a>
+      <a class="nav-download" href="#installation">Download <svg class="icon"><use href="#i-down"/></svg></a>
     </div>
   </header>
 
   <main id="main">
-    <section class="hero">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-backdrop" aria-hidden="true"></div>
       <div class="shell">
         <div class="hero-grid">
           <div class="hero-copy">
-            <div class="platform"><span></span> MINECRAFT JAVA <b>·</b> FABRIC 1.21.11</div>
-            <h1>Glow<span> Client</span></h1>
-            <p>Gestalte Minecraft mit animierten 3D-Items, deinem eigenen HUD und einem Himmel, der zum Spiel passt.</p>
+            <p class="eyebrow hero-label"><span class="pulse" aria-hidden="true"></span>Minecraft Java · Fabric</p>
+            <h1 id="hero-title">Glow <span>Client.</span></h1>
+            <p class="hero-description">Passe Minecraft an deinen Stil an. Mit animierten 3D-Items, leuchtenden Konturen und einem HUD, das du selbst gestaltest.</p>
             <div class="actions">
-              <a class="button primary" href="#installation">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-                Installation ansehen
+              <a class="button primary ready-only" href="#installation" download>
+                <svg class="icon"><use href="#i-down"/></svg> Version 0.20.12 laden
               </a>
-              <a class="button secondary" href="#galerie">Screenshots <span aria-hidden="true">↘</span></a>
+              <a class="button primary waiting-only" href="#installation">
+                Installation <svg class="icon"><use href="#i-out"/></svg>
+              </a>
+              <a class="button secondary" href="#galerie">Ingame ansehen <svg class="icon"><use href="#i-out"/></svg></a>
             </div>
-            <div class="build-info">.JAR <span>·</span> 20,2 MiB <span>·</span> Java 21+</div>
           </div>
-          <div class="hero-art" aria-hidden="true">
-            <div class="orbit orbit-one"></div>
-            <div class="orbit orbit-two"></div>
-            <img src="media/glow-logo.webp" alt="" width="600" height="600" fetchpriority="high">
-            <i class="spark spark-one"></i><i class="spark spark-two"></i><i class="spark spark-three"></i>
-          </div>
+
+          <figure class="hero-stage">
+            <div class="stage-halo" aria-hidden="true"></div>
+            <div class="product-frame">
+              <div class="window-bar">
+                <span><img src="media/glow-logo.webp" alt="" width="20" height="20"> Glow Client</span>
+                <a class="icon-button" href="media/glow-modules.webp" data-preview data-caption="Glow-Modulmenü" aria-label="Modulmenü vergrößern"><svg class="icon"><use href="#i-expand"/></svg></a>
+              </div>
+              <img class="stage-image" src="media/glow-modules.webp" alt="Glow-Modulmenü mit pinken Akzenten, Modulkategorien, Suchfeld und HUD-Schaltfläche" width="1200" height="667" fetchpriority="high">
+            </div>
+            <figcaption class="stage-caption">Glow-Modulmenü <span>Ingame-Aufnahme</span></figcaption>
+          </figure>
         </div>
 
-        <figure class="showcase">
-          <div class="window-bar">
-            <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-            <span>GLOW CLIENT / MODULE</span>
-            <a href="media/glow-menu.webp" data-preview data-caption="Glow-Modulmenü · frühere In-Game-Aufnahme" aria-label="Modulmenü vergrößern">↗</a>
-          </div>
-          <a class="hero-screenshot" href="media/glow-menu.webp" data-preview data-caption="Glow-Modulmenü · frühere In-Game-Aufnahme">
-            <img src="media/glow-menu.webp" alt="Glow-Menü mit pinken Akzenten, Modulkategorien, Suchfeld und HUD-Schaltfläche" width="1600" height="879">
-          </a>
-        </figure>
+        <dl class="spec-bar">
+          <div><dt>Minecraft</dt><dd>Java 1.21.11</dd></div>
+          <div><dt>Mod Loader</dt><dd>Fabric 0.18.4+</dd></div>
+          <div><dt>Glow-Version</dt><dd>0.20.12</dd></div>
+        </dl>
       </div>
     </section>
 
     <section id="features" class="shell section">
-      <h2>Dein Look. Deine Einstellungen.</h2>
+      <div class="section-header reveal">
+        <p class="eyebrow">Features</p>
+        <h2>Dein Setup im Spiel.</h2>
+      </div>
       <div class="feature-grid">
-        <article class="feature">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m8 16 11-11 1-3-3 1L6 14m-2-2 8 8m-7-3-3 3 2 2 3-3"/></svg>
+        <article class="feature reveal" style="--order: 0">
+          <div class="feature-icon"><svg class="icon"><use href="#i-sword"/></svg></div>
           <h3>Weapon Studio</h3>
-          <p>Wähle zwischen Butterfly, Karambit, Katana und mehr. Inspection zeigt die Modelle in Bewegung.</p>
+          <p>Wähle Butterfly, Karambit oder Katana und sieh dir die Modelle mit eigenen Inspection-Animationen an.</p>
         </article>
-        <article class="feature">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2c1 6 3.9 9 10 10-6.1 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"/></svg>
+        <article class="feature reveal" style="--order: 1">
+          <div class="feature-icon"><svg class="icon"><use href="#i-spark"/></svg></div>
           <h3>Item Glow</h3>
-          <p>Leuchtende Kanten für gehaltene Items mit eigener Farbe, einstellbarer Dicke und Rainbow-Modus.</p>
+          <p>Stell Farbe und Dicke der Leuchtkontur ein oder aktiviere den Rainbow-Modus.</p>
         </article>
-        <article class="feature">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18m-12 0v11m3-7h6m-6 3h4"/></svg>
+        <article class="feature reveal" style="--order: 2">
+          <div class="feature-icon"><svg class="icon"><use href="#i-panel"/></svg></div>
           <h3>HUD &amp; Themes</h3>
-          <p>Ordne dein HUD an und passe die Oberfläche mit Themes und verschiedenen Schriftstilen an.</p>
+          <p>Ordne dein HUD neu an und passe Farben und Schrift an dein Setup an.</p>
         </article>
-        <article class="feature">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="11" ry="3" transform="rotate(-32 12 12)"/></svg>
+        <article class="feature reveal" style="--order: 3">
+          <div class="feature-icon"><svg class="icon"><use href="#i-planet"/></svg></div>
           <h3>Atmosphere</h3>
-          <p>Erkunde das End unter dem Galaxy-Himmel oder wähle Sakura Sky für die Oberwelt.</p>
+          <p>Zieh mit dem Galaxy-Himmel durchs End oder wechsle in der Oberwelt zu Sakura Sky.</p>
         </article>
       </div>
     </section>
 
     <section id="galerie" class="shell section">
-      <h2>Glow im Spiel</h2>
-      <p class="section-copy">Screenshots aus früheren Glow-Builds. Zum Vergrößern anklicken.</p>
-      <div class="gallery">
-        <a class="photo" href="media/glow-inspect.webp" data-preview data-caption="Weapon Studio · Butterfly-Inspection und Item Glow im End">
-          <img src="media/glow-inspect.webp" alt="Pinke Leuchtkanten um ein Totem und ein Butterfly im End" width="1100" height="548" loading="lazy">
-          <span class="photo-caption"><span><strong>Weapon Studio</strong><small>Inspection &amp; Item Glow</small></span><span class="arrow" aria-hidden="true">↗</span></span>
-        </a>
-        <a class="photo" href="media/glow-modules.webp" data-preview data-caption="Glow-Menü · Kategorien, HUD und Modulsuche">
-          <img src="media/glow-modules.webp" alt="Glow-Modulmenü mit acht Kategorien und der HUD-Einrichtung" width="1200" height="667" loading="lazy">
-          <span class="photo-caption"><span><strong>Glow-Menü</strong><small>Kategorien &amp; HUD</small></span><span class="arrow" aria-hidden="true">↗</span></span>
-        </a>
+      <div class="section-header reveal">
+        <p class="eyebrow">Galerie</p>
+        <h2>Glow im Spiel.</h2>
+      </div>
+      <div class="gallery reveal" data-gallery>
+        <div class="gallery-screen">
+          <a class="gallery-preview" href="media/glow-inspect.webp" data-preview data-caption="Weapon Studio · Inspection im End" aria-label="Ingame-Aufnahme vergrößern">
+            <img src="media/glow-inspect.webp" alt="Pinke Leuchtkonturen um ein Totem und ein Butterfly im End" width="1100" height="548" loading="lazy">
+            <span class="expand"><svg class="icon"><use href="#i-expand"/></svg></span>
+          </a>
+          <p class="gallery-caption" aria-live="polite">Weapon Studio · Inspection im End</p>
+        </div>
+        <div class="gallery-controls" aria-label="Ingame-Aufnahme auswählen">
+          <a class="shot" href="media/glow-inspect.webp" data-shot data-caption="Weapon Studio · Inspection im End" aria-current="true">
+            <img src="media/glow-inspect.webp" alt="" width="110" height="62" loading="lazy">
+            <span><strong>Weapon Studio</strong><small>Inspection &amp; Item Glow</small></span>
+          </a>
+          <a class="shot" href="media/glow-menu.webp" data-shot data-caption="Themes · Pinkes Menü-Theme">
+            <img src="media/glow-menu.webp" alt="" width="110" height="62" loading="lazy">
+            <span><strong>Themes</strong><small>Farben &amp; Schrift</small></span>
+          </a>
+          <a class="shot" href="media/glow-modules.webp" data-shot data-caption="Glow-Menü · Kategorien, HUD und Suche">
+            <img src="media/glow-modules.webp" alt="" width="110" height="62" loading="lazy">
+            <span><strong>Glow-Menü</strong><small>Kategorien &amp; HUD</small></span>
+          </a>
+          <p class="gallery-note">Screenshots aus früheren Glow-Builds.</p>
+        </div>
       </div>
     </section>
 
     <section id="installation" class="shell section">
-      <div class="install">
-        <div>
-          <h2>Glow installieren</h2>
+      <div class="install reveal">
+        <div class="install-instructions">
+          <p class="eyebrow">Installation</p>
+          <h2>Glow einrichten.</h2>
           <ol>
             <li>Installiere Fabric Loader 0.18.4+ für Minecraft 1.21.11 und verwende Java 21 oder neuer.</li>
-            <li>Lege Glow und die passende Fabric API in den <code>mods</code>-Ordner deines Fabric-Profils.</li>
-            <li>Starte das Fabric-Profil. Öffne das Glow-Menü mit der rechten Umschalttaste.</li>
+            <li>Lege Glow und die passende Fabric API in den <code>mods</code>-Ordner.</li>
+            <li>Starte dein Fabric-Profil. Öffne das Glow-Menü mit der rechten Umschalttaste.</li>
           </ol>
           <div class="resources">
-            <a href="https://fabricmc.net/use/installer/">Fabric Loader ↗</a>
-            <a href="https://modrinth.com/mod/fabric-api">Fabric API ↗</a>
+            <a href="https://fabricmc.net/use/installer/">Fabric Loader <svg class="icon"><use href="#i-out"/></svg></a>
+            <a href="https://modrinth.com/mod/fabric-api">Fabric API <svg class="icon"><use href="#i-out"/></svg></a>
           </div>
         </div>
-        <div class="install-download">
-          <img src="media/glow-logo.webp" alt="" width="54" height="54" loading="lazy">
-          <strong>Glow Client 0.20.12</strong>
-          <span>Fabric 1.21.11 · 20,2 MiB</span>
-          <a class="button primary" href="#installation">Download folgt <span aria-hidden="true">↓</span></a>
-          <p>Der öffentliche JAR-Download wird eingerichtet.</p>
+        <div class="release-card">
+          <img src="media/glow-logo.webp" alt="" width="58" height="58" loading="lazy">
+          <h3>Glow Client <span>0.20.12</span></h3>
+          <p>Fabric 1.21.11 <span class="ready-only">· 20,2 MiB</span></p>
+          <a class="button primary ready-only" href="#installation" download><svg class="icon"><use href="#i-down"/></svg>JAR herunterladen</a>
+          <p class="waiting-only release-status">Der öffentliche JAR-Download wird eingerichtet.</p>
+          <details class="ready-only">
+            <summary>SHA-256 anzeigen</summary>
+            <code>94fa17778e59cdcdfa7ffa7a16c972414f51a3211cfa22d67e84af6d5f1414c7</code>
+          </details>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="shell footer">
-    <a class="brand" href="#" aria-label="Glow Client Startseite"><img src="media/glow-logo.webp" alt="" width="36" height="36">GLOW CLIENT</a>
-    <p>Ein Community-Projekt für Minecraft Java.</p>
-    <a href="#main">Nach oben ↑</a>
+    <a class="brand" href="#" aria-label="Glow Client Startseite"><img src="media/glow-logo.webp" alt="" width="32" height="32">GLOW CLIENT</a>
+    <a href="https://github.com/Awqy23/Glow-Website">GitHub <svg class="icon"><use href="#i-out"/></svg></a>
   </footer>
 
   <dialog class="lightbox" aria-labelledby="preview-title">
     <div class="lightbox-header">
       <p id="preview-title"></p>
-      <form method="dialog"><button aria-label="Vorschau schließen">×</button></form>
+      <form method="dialog"><button class="icon-button" aria-label="Vorschau schließen"><svg class="icon"><use href="#i-close"/></svg></button></form>
     </div>
     <img alt="">
   </dialog>
