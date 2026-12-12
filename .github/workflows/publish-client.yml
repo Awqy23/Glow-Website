@@ -1,0 +1,71 @@
+name: Publish Glow Client download
+on:
+  push:
+    branches: [client-download]
+    paths:
+      - client-download/**
+      - .github/workflows/publish-client.yml
+permissions:
+  contents: write
+concurrency:
+  group: public-client-download
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the staged build
+        id: verify
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import shutil
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          staging = Path("client-download")
+          manifest = json.loads((staging / "manifest.json").read_text())
+          version = manifest["version"]
+          if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}", version):
+              raise SystemExit("Invalid Glow Client release version")
+          expected_parts = [f"part-{i:03d}" for i in range(manifest["parts"])]
+          parts = sorted(staging.glob("part-*"))
+          if not parts or [part.name for part in parts] != expected_parts:
+              raise SystemExit("Incomplete staged JAR")
+
+          target = Path(os.environ["RUNNER_TEMP"]) / "GlowClient.jar"
+          with target.open("wb") as jar:
+              for part in parts:
+                  with part.open("rb") as source:
+                      shutil.copyfileobj(source, jar)
+          with target.open("rb") as jar:
+              digest = hashlib.file_digest(jar, "sha256").hexdigest()
+          if digest != manifest["sha256"] or target.stat().st_size != manifest["size"]:
+              raise SystemExit("Staged JAR differs from the verified build")
+          with ZipFile(target) as jar:
+              mod = json.loads(jar.read("fabric.mod.json"))
+          if mod["id"] != "away" or mod["version"] != version:
+              raise SystemExit("Staged JAR does not match the release")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"version={version}", file=out)
+          PY
+      - name: Publish latest client
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.verify.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release download "$tag" --pattern GlowClient.jar --output "$RUNNER_TEMP/published.jar"
+            cmp "$RUNNER_TEMP/GlowClient.jar" "$RUNNER_TEMP/published.jar"
+            gh release edit "$tag" --latest
+          else
+            gh release create "$tag" "$RUNNER_TEMP/GlowClient.jar" --target main --latest \
+              --title "Glow Client $VERSION" --notes "Glow Client $VERSION for Minecraft Java with Fabric."
+          fi
