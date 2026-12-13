@@ -186,3 +186,13 @@ h3 { font-size: 1.08rem; letter-spacing: -.026em; }
 .intro-description { max-width: 33rem; margin: 1.2rem auto 1.65rem; color: #e4dbe9; font-size: clamp(1rem, 2.4vw, 1.16rem); line-height: 1.65; }
 
 .intro-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; }
+
+.cosmetics-panel {
+  margin-bottom: 0;
+  background: radial-gradient(ellipse at 85% 15%, #713aaa55, transparent 70%), var(--surface);
+}
+.cosmetics-panel .install-instructions > p { margin-top: .75rem; color: var(--muted); line-height: 1.55; }
+.cosmetics-panel ul { margin: 1rem 0 0; padding-left: 1.25rem; color: var(--muted); line-height: 1.58; }
+.cosmetics-panel .button { white-space: normal; text-align: center; }
+.footer .footer-cosmetics { color: var(--lavender); font-size: .84rem; }
+@media (max-width: 430px) { .footer { flex-wrap: wrap; } }
