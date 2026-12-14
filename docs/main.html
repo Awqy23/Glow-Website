@@ -3,18 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a0811">
-  <meta name="description" content="Glow Client und Glow Cosmetics für Minecraft Java. Vergleiche beide Fabric-Editionen, sieh dir Ingame-Aufnahmen an und lade deine Edition direkt herunter.">
-  <title>Glow Client &amp; Glow Cosmetics</title>
+  <meta name="theme-color" content="#0c0a13">
+  <meta name="description" content="Die offene Glow Client Beta für Minecraft Java 1.21.11. Lade Glow Client oder Glow Cosmetics kostenlos herunter und entdecke das geplante Glow Premium.">
+  <meta property="og:title" content="Glow Client | Offene Beta">
+  <meta property="og:description" content="Glow Client und Glow Cosmetics für Minecraft Java 1.21.11. Jetzt kostenlos herunterladen.">
+  <meta property="og:image" content="https://awqy23.github.io/Glow-Website/media/glow-void.webp">
+  <title>Glow Client | Offene Beta</title>
   <link rel="icon" href="media/glow-logo.webp" type="image/webp">
-  <link rel="stylesheet" href="style.css">
-  <script src="gallery.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=beta-launch">
+  <script src="gallery.js?v=beta-launch" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Zum Inhalt</a>
   <header class="topbar">
     <div class="shell nav">
-      <a class="brand" href="./" aria-label="Glow Startseite">
+      <a class="brand" href="#main" aria-label="Glow Start">
         <img src="media/glow-logo.webp" alt="" width="34" height="34">
         <span>GLOW</span>
       </a>
@@ -22,8 +25,9 @@
         <a href="#editionen">Editionen</a>
         <a href="#galerie">Galerie</a>
         <a href="#installation">Installation</a>
+        <a class="nav-premium" href="#premium">Premium</a>
       </nav>
-      <a class="button button-outline nav-action" href="#editionen">Downloads <span class="symbol symbol-down" aria-hidden="true"></span></a>
+      <a class="button button-outline nav-action" href="#client">Beta laden <span class="symbol symbol-down" aria-hidden="true"></span></a>
     </div>
   </header>
 
@@ -31,52 +35,57 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="shell hero-grid">
         <div class="hero-content">
-          <p class="platform">Minecraft Java <span></span> Fabric 1.21.11</p>
-          <h1 id="hero-title">Glow für<br><em>Minecraft.</em></h1>
-          <p class="hero-copy">Glow Client bringt Cheat-Module für Kampf, Bewegung und Automatisierung. Glow Cosmetics konzentriert sich auf 3D-Skins, animierte Items und visuelle Effekte.</p>
+          <p class="beta-label"><span></span> Offene Beta</p>
+          <h1 id="hero-title">Glow <em>Client</em></h1>
+          <p class="hero-copy">Gameplay-Module, ein HUD nach deinem Geschmack und eigene 3D-Cosmetics für Minecraft Java.</p>
           <div class="actions">
-            <a class="button button-primary" href="#editionen">Edition wählen <span class="symbol symbol-down" aria-hidden="true"></span></a>
-            <a class="button button-outline" href="#galerie">Ingame ansehen <span class="symbol symbol-up" aria-hidden="true"></span></a>
+            <a class="button button-primary" href="#client">Beta herunterladen <span class="symbol symbol-down" aria-hidden="true"></span></a>
+            <a class="button button-outline" href="#premium">Premium ansehen <span class="symbol symbol-right" aria-hidden="true"></span></a>
           </div>
+          <p class="hero-meta">Kostenlos <span></span> Minecraft Java 1.21.11 <span></span> Fabric</p>
         </div>
 
         <figure class="hero-preview">
-          <div class="frame-bar">
-            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <figcaption>Glow Client · Ingame-Vorschau</figcaption>
-            <a class="preview-expand" href="media/client-menu.webp" data-zoom data-alt="Glow Client mit pinkem Modulmenü" aria-label="Ingame-Vorschau vergrößern"><span class="symbol symbol-up" aria-hidden="true"></span></a>
-          </div>
-          <img class="hero-image" src="media/client-menu.webp" alt="Glow Client mit pinkem Modulmenü und Kategorien für Kampf, Bewegung und Kosmetik" width="1666" height="896" fetchpriority="high">
+          <a class="preview-expand" href="media/client-menu.webp" data-zoom data-alt="Violettes Modulmenü von Glow Client" aria-label="Modulmenü vergrößern">
+            <div class="frame-bar">
+              <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>Glow Client im Spiel</span>
+              <span class="symbol symbol-up" aria-hidden="true"></span>
+            </div>
+            <img class="hero-image" src="media/client-menu.webp" alt="Violettes Modulmenü von Glow Client" width="1666" height="896" fetchpriority="high">
+          </a>
         </figure>
       </div>
     </section>
 
     <section id="editionen" class="shell section" aria-labelledby="edition-title">
       <div class="section-head">
-        <h2 id="edition-title">Editionen &amp; Downloads</h2>
-        <p>Wähle die passende Mod für dein Fabric-Profil.</p>
+        <h2 id="edition-title">Downloads</h2>
+        <p>Wähle deine Edition für Minecraft Java 1.21.11.</p>
       </div>
       <div class="editions" id="features">
         <article class="edition edition-client" id="client" aria-labelledby="client-title">
           <div class="edition-top">
-            <p class="edition-type"><span></span> Cheat-Client</p>
+            <p class="edition-type"><span></span> Kostenlose Beta</p>
             <p class="version">0.20.26</p>
           </div>
           <h3 id="client-title">Glow Client</h3>
-          <p class="edition-description">Der vollständige Cheat-Client mit Gameplay-Modulen und frei einstellbarer Optik.</p>
+          <p class="edition-description">Die Gameplay-Edition mit Modulen für Kampf, Bewegung und Automatisierung.</p>
           <ul class="feature-list">
             <li>Kampf- und Bewegungsmodule</li>
             <li>Automatisierung und Finder</li>
-            <li>Eigene HUDs, Themes und 3D-Modelle</li>
+            <li>Anpassbares HUD, Themes und 3D-Modelle</li>
           </ul>
           <div class="edition-bottom">
             <a class="button button-primary download" href="https://github.com/Awqy23/Glow-Website/releases/latest/download/GlowClient.jar">
-              <span>GlowClient.jar</span><strong aria-hidden="true"><span class="symbol symbol-down"></span></strong>
+              <span>GlowClient.jar</span><span class="symbol symbol-down" aria-hidden="true"></span>
             </a>
             <div class="download-meta">
               <span>21,6 MiB · Fabric 1.21.11</span>
               <details><summary>SHA-256</summary>
                 <code>d5618c8afc41311a6e82f1857e00c83485f6db08195f4190ca7756fd16fd252e</code>
+                <button class="copy-hash" type="button" hidden>Prüfsumme kopieren</button>
+                <span class="copy-status" role="status"></span>
               </details>
             </div>
           </div>
@@ -84,11 +93,11 @@
 
         <article class="edition edition-cosmetics" id="cosmetics" aria-labelledby="cosmetics-title">
           <div class="edition-top">
-            <p class="edition-type"><span></span> Kosmetik-Mod</p>
+            <p class="edition-type"><span></span> Kostenlose Kosmetik-Mod</p>
             <p class="version">1.6.1</p>
           </div>
           <h3 id="cosmetics-title">Glow Cosmetics</h3>
-          <p class="edition-description">Die reine Kosmetik-Edition für deinen Skin, deine Items und deine Minecraft-Optik.</p>
+          <p class="edition-description">Die visuelle Edition für eigene Skins, animierte Items und Effekte.</p>
           <ul class="feature-list">
             <li>3D-Skins, Item Glow und animierte Modelle</li>
             <li>Slow Swing, Viewmodel und Glow-Menüs</li>
@@ -96,12 +105,14 @@
           </ul>
           <div class="edition-bottom">
             <a class="button button-cosmetics download" href="https://github.com/Awqy23/Glow-Website/releases/download/cosmetics-v1.6.1/GlowCosmetics.jar">
-              <span>GlowCosmetics.jar</span><strong aria-hidden="true"><span class="symbol symbol-down"></span></strong>
+              <span>GlowCosmetics.jar</span><span class="symbol symbol-down" aria-hidden="true"></span>
             </a>
             <div class="download-meta">
               <span>3,6 MiB · Fabric 1.21.11</span>
               <details><summary>SHA-256</summary>
                 <code>3666b05fc9b53c641af78f2e29e419defb09b85c16a5fba68fb735e3b45782f8</code>
+                <button class="copy-hash" type="button" hidden>Prüfsumme kopieren</button>
+                <span class="copy-status" role="status"></span>
               </details>
             </div>
           </div>
@@ -109,40 +120,55 @@
       </div>
     </section>
 
+    <section id="premium" class="shell section" aria-labelledby="premium-title">
+      <div class="premium-card">
+        <div>
+          <p class="status-label"><span></span> In Planung</p>
+          <h2 id="premium-title">Glow <em>Premium</em></h2>
+          <p class="premium-description">Für Premium sind exklusive Cosmetics sowie zusätzliche und überarbeitete Gameplay-Module geplant. Welche Inhalte dazugehören, geben wir noch bekannt.</p>
+        </div>
+        <div class="price-card">
+          <p class="price">10 <span>€</span></p>
+          <p class="price-label">Geplanter Einmalpreis</p>
+          <p class="price-status">Kauf zum Start der Beta noch nicht verfügbar</p>
+        </div>
+      </div>
+    </section>
+
     <section id="galerie" class="shell section" aria-labelledby="gallery-title">
       <div class="section-head">
         <h2 id="gallery-title">Glow im Spiel</h2>
-        <p>Ingame-Aufnahmen vom Modulmenü, 3D-Skins und animierten Items.</p>
+        <p>Gameplay-Menü, 3D-Skins und animierte Items in Minecraft.</p>
       </div>
       <div class="gallery">
         <figure class="gallery-stage">
           <div class="gallery-surface" id="gallery-preview">
-            <a class="gallery-image-link" href="media/client-menu.webp" data-zoom data-alt="Pinkes Glow-Modulmenü">
-              <img src="media/client-menu.webp" alt="Pinkes Glow-Modulmenü" width="1666" height="896" loading="lazy">
+            <a class="gallery-image-link" href="media/glow-inspect.webp" data-zoom data-alt="Leuchtendes Item und Totem im Ende">
+              <img src="media/glow-inspect.webp" alt="Leuchtendes Item und Totem im Ende" loading="lazy">
             </a>
           </div>
-          <figcaption class="gallery-caption" aria-live="polite">
-            <span id="gallery-caption">Glow Client · Modulmenü</span>
-            <a href="media/client-menu.webp" id="gallery-expand" data-zoom data-alt="Pinkes Glow-Modulmenü">Vergrößern <span class="symbol symbol-up" aria-hidden="true"></span></a>
+          <figcaption class="gallery-caption">
+            <span id="gallery-caption" aria-live="polite">Item Glow</span>
+            <a href="media/glow-inspect.webp" id="gallery-expand" data-zoom data-alt="Leuchtendes Item und Totem im Ende">Vergrößern <span class="symbol symbol-up" aria-hidden="true"></span></a>
           </figcaption>
         </figure>
 
         <div class="gallery-choices" role="group" aria-label="Ingame-Vorschau auswählen">
-          <a class="shot" href="media/client-menu.webp" data-shot="image" data-width="1666" data-height="896" data-alt="Pinkes Glow-Modulmenü" data-caption="Glow Client · Modulmenü" aria-current="true">
-            <img src="media/client-menu.webp" alt="" width="90" height="70" loading="lazy">
-            <span><strong>Modulmenü</strong><small>Glow Client</small></span><i class="symbol symbol-up" aria-hidden="true"></i>
+          <a class="shot" href="media/glow-inspect.webp" data-shot="image" data-alt="Leuchtendes Item und Totem im Ende" data-caption="Item Glow" aria-current="true">
+            <img src="media/glow-inspect.webp" alt="" width="96" height="56" loading="lazy">
+            <span>Item Glow</span><i class="symbol symbol-right" aria-hidden="true"></i>
           </a>
-          <a class="shot" href="media/spongebob-skin.webp" data-shot="image" data-width="583" data-height="601" data-alt="SpongeBob als 3D-Charakter in einer Minecraft-Höhle" data-caption="Character Studio · SpongeBob-Skin">
-            <img src="media/spongebob-skin.webp" alt="" width="90" height="70" loading="lazy">
-            <span><strong>SpongeBob-Skin</strong><small>Character Studio</small></span><i class="symbol symbol-up" aria-hidden="true"></i>
+          <a class="shot" href="media/client-menu.webp" data-shot="image" data-alt="Violettes Modulmenü von Glow Client" data-caption="Modulmenü">
+            <img src="media/client-menu.webp" alt="" width="96" height="56" loading="lazy">
+            <span>Modulmenü</span><i class="symbol symbol-right" aria-hidden="true"></i>
           </a>
-          <a class="shot" href="media/glowing-fork.webp" data-shot="image" data-width="1098" data-height="1015" data-alt="Violett leuchtende Gabel in der rechten Hand" data-caption="Weapon Studio · Leuchtende Gabel">
-            <img src="media/glowing-fork.webp" alt="" width="90" height="70" loading="lazy">
-            <span><strong>Leuchtende Gabel</strong><small>Weapon Studio</small></span><i class="symbol symbol-up" aria-hidden="true"></i>
+          <a class="shot" href="media/spongebob-skin.webp" data-shot="image" data-alt="SpongeBob als 3D-Skin in einer Minecraft-Höhle" data-caption="3D-Skin">
+            <img src="media/spongebob-skin.webp" alt="" width="96" height="56" loading="lazy">
+            <span>3D-Skin</span><i class="symbol symbol-right" aria-hidden="true"></i>
           </a>
-          <a class="shot" href="media/weapon-inspect.mp4" data-shot="video" data-poster="media/inspect-poster.webp" data-caption="Glow Client · Weapon Inspect">
-            <img src="media/inspect-poster.webp" alt="" width="90" height="70" loading="lazy">
-            <span><strong>Weapon Inspect</strong><small>Video · 8 Sek.</small></span><i class="symbol symbol-play" aria-hidden="true"></i>
+          <a class="shot" href="media/weapon-inspect.mp4" data-shot="video" data-poster="media/inspect-poster.webp" data-caption="Weapon Inspect">
+            <img src="media/inspect-poster.webp" alt="" width="96" height="56" loading="lazy">
+            <span>Weapon Inspect <small>Video</small></span><i class="symbol symbol-play" aria-hidden="true"></i>
           </a>
         </div>
       </div>
@@ -151,21 +177,22 @@
     <section id="installation" class="shell section install-section" aria-labelledby="installation-title">
       <div class="section-head">
         <h2 id="installation-title">Installation</h2>
-        <p>Beide Editionen laufen mit Minecraft Java 1.21.11.</p>
+        <p>Für Glow Client und Glow Cosmetics.</p>
       </div>
       <ol class="steps">
-        <li><div><h3>Fabric-Profil einrichten</h3><p>Verwende Fabric Loader 0.18.4 oder neuer, die passende Fabric API und Java 21.</p></div></li>
-        <li><div><h3>Edition installieren</h3><p>Lege die JAR deiner gewählten Edition und die Fabric API in den <code>mods</code>-Ordner.</p></div></li>
+        <li><div><h3>Fabric einrichten</h3><p>Erstelle ein Profil für Minecraft Java 1.21.11 mit Fabric Loader 0.18.4 oder neuer und Java 21.</p></div></li>
+        <li><div><h3>JAR hinzufügen</h3><p>Lege die heruntergeladene Glow-JAR und die passende Fabric API in den <code>mods</code>-Ordner.</p></div></li>
         <li><div><h3>Menü öffnen</h3><p>Glow Client öffnest du mit <kbd>Rechte Umschalttaste</kbd>, Glow Cosmetics mit <kbd>O</kbd> oder im Hauptmenü.</p></div></li>
       </ol>
     </section>
   </main>
 
   <footer class="shell footer">
-    <a class="brand" href="./"><img src="media/glow-logo.webp" alt="" width="30" height="30"> <span>GLOW</span></a>
-    <a href="#client">Glow Client</a>
-    <a href="#cosmetics">Glow Cosmetics</a>
-    <a href="https://github.com/Awqy23/Glow-Website">GitHub <span class="symbol symbol-up" aria-hidden="true"></span></a>
+    <div>
+      <a class="brand" href="#main" aria-label="Glow Start"><img src="media/glow-logo.webp" alt="" width="30" height="30"><span>GLOW</span></a>
+      <p>Inoffizielles Community-Projekt. Unabhängig von Mojang und Microsoft.</p>
+    </div>
+    <a href="https://github.com/Awqy23/Glow-Website/releases">Releases auf GitHub <span class="symbol symbol-up" aria-hidden="true"></span></a>
   </footer>
 
   <dialog id="lightbox" class="lightbox" aria-label="Vergrößerte Ingame-Aufnahme">
