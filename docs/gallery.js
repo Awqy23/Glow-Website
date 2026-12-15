@@ -28,7 +28,7 @@ for (const choice of choices) {
       video.src = choice.href;
       preview.replaceChildren(video);
       expand.removeAttribute("data-zoom");
-      expand.textContent = "Video öffnen";
+      expand.textContent = "Open video";
       return;
     }
 
@@ -44,7 +44,7 @@ for (const choice of choices) {
     preview.replaceChildren(link);
     expand.dataset.zoom = "";
     expand.dataset.alt = choice.dataset.alt;
-    expand.textContent = "Vergrößern ↗";
+    expand.textContent = "Enlarge ↗";
   });
 }
 
@@ -71,9 +71,9 @@ if (navigator.clipboard?.writeText) {
     button.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(details.querySelector("code").textContent);
-        status.textContent = "Kopiert";
+        status.textContent = "Copied";
       } catch {
-        status.textContent = "Bitte die Prüfsumme manuell kopieren.";
+        status.textContent = "Copy the checksum manually.";
       }
     });
   }
