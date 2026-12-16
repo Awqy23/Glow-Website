@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "glow_tab",
+  "version": "1.0.0",
+  "name": "Glow Tab Badges",
+  "environment": "client",
+  "entrypoints": { "client": ["eu.away.tab.GlowTab"] },
+  "mixins": ["glow_tab.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "fabric-api": "*",
+    "minecraft": "1.21.11",
+    "java": ">=21"
+  }
+}

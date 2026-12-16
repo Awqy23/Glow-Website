@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "eu.away.tab.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["PlayerListHudMixin", "PlayerListEntriesAccessor"],
+  "injectors": { "defaultRequire": 1 }
+}

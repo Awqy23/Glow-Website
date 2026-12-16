@@ -1,0 +1,56 @@
+name: Release Glow Tab Badges
+on:
+  push:
+    branches: [release/glow-tab-badges]
+    paths: ['release-tools/glow-tab/**', '.github/workflows/glow-tab-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: glow-tab-release
+jobs:
+  publish:
+    if: github.ref_name == 'release/glow-tab-badges'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build the shared tab classes
+        run: gradle --no-daemon -p release-tools/glow-tab build
+      - name: Build both editions from pinned current releases
+        run: |
+          set -euo pipefail
+          mkdir -p release-bin inputs
+          curl --retry 3 -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.20.33/GlowClient.jar" -o inputs/client.jar
+          curl --retry 3 -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/cosmetics-v1.6.7/GlowCosmetics.jar" -o inputs/cosmetics.jar
+          sha256sum --check <<'HASHES'
+          3520e988df33fb51ec98b0247db80bfed10ec300baab2df8cfe1370875618c96  inputs/client.jar
+          a684d33d5e5bf4c69d2f3ee25c258455182f60320d4afed713864900053fdd31  inputs/cosmetics.jar
+          HASHES
+          overlay=release-tools/glow-tab/build/libs/glow-tab-1.0.0.jar
+          python3 release-tools/glow-tab/package_release.py inputs/client.jar "$overlay" release-bin/GlowClient.jar 0.20.34
+          python3 release-tools/glow-tab/package_release.py inputs/cosmetics.jar "$overlay" release-bin/GlowCosmetics.jar 1.6.8
+          sha256sum release-bin/*.jar
+      - name: Publish the verified packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          summary='Glow tab badges, Premium shimmer, a separate OG icon, and green friend rows. Toggle your badge with /glowtabbadge on or /glowtabbadge off.'
+          publish() {
+            local tag="$1" title="$2" jar="$3" latest="$4"
+            if gh release view "$tag" > /dev/null 2>&1; then
+              gh release download "$tag" --pattern "${jar##*/}" --output "$RUNNER_TEMP/existing-${jar##*/}"
+              cmp "$jar" "$RUNNER_TEMP/existing-${jar##*/}"
+            else
+              gh release create "$tag" "$jar" --target "$GITHUB_SHA" --title "$title" --notes "$summary" --latest="$latest"
+            fi
+          }
+          publish cosmetics-v1.6.8 'Glow Cosmetics 1.6.8' release-bin/GlowCosmetics.jar false
+          publish v0.20.34 'Glow Client 0.20.34' release-bin/GlowClient.jar true
