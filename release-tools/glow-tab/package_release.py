@@ -1,7 +1,7 @@
 import argparse
 import json
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 def package(original: Path, overlay: Path, output: Path, version: str) -> None:
@@ -30,8 +30,8 @@ def package(original: Path, overlay: Path, output: Path, version: str) -> None:
             if shared_class or shared_asset or name == "glow_tab.mixins.json":
                 if name in base.namelist():
                     raise ValueError(f"{name} already exists in the source release")
-                result.writestr(name, patch.read(name))
-        result.writestr("fabric.mod.json", json.dumps(metadata, indent=2) + "\n")
+                result.writestr(ZipInfo(name), patch.read(name), compress_type=ZIP_DEFLATED)
+        result.writestr(ZipInfo("fabric.mod.json"), json.dumps(metadata, indent=2) + "\n", compress_type=ZIP_DEFLATED)
 
     with ZipFile(output) as result, ZipFile(original) as base:
         assert result.testzip() is None

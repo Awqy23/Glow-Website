@@ -25,9 +25,9 @@ final class BadgeSettingsScreen extends Screen {
     protected void init() {
         panelWidth = Math.min(288, width - 18);
         left = (width - panelWidth) / 2;
-        top = Math.max(4, (height - 180) / 2);
+        top = Math.max(4, (height - 197) / 2);
         addDrawableChild(new BadgeButton(left + panelWidth - 57, top + 8, 47, 18, "Back", false, this::close));
-        toggle = addDrawableChild(new BadgeButton(left + 12, top + 146, panelWidth - 24, 21, "", true,
+        toggle = addDrawableChild(new BadgeButton(left + 12, top + 163, panelWidth - 24, 21, "", true,
             this::changeVisibility));
         GlowTab.refreshSettings();
         updateToggle();
@@ -76,14 +76,14 @@ final class BadgeSettingsScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fillGradient(0, 0, width, height, 0xE4100B19, 0xF508060F);
-        context.fill(left - 1, top - 1, left + panelWidth + 1, top + 177, 0xFF49365E);
-        context.fillGradient(left, top, left + panelWidth, top + 176, PANEL_TOP, PANEL_BOTTOM);
+        context.fill(left - 1, top - 1, left + panelWidth + 1, top + 194, 0xFF49365E);
+        context.fillGradient(left, top, left + panelWidth, top + 193, PANEL_TOP, PANEL_BOTTOM);
         context.fillGradient(left, top, left + panelWidth, top + 2, 0xFFC992FF, 0xFF8757D7);
         context.drawTextWithShadow(textRenderer, BadgeIcons.icon(GlowTab.Badge.STANDARD), left + 12, top + 13, WHITE);
         context.drawTextWithShadow(textRenderer, getTitle(), left + 26, top + 13, WHITE);
         context.drawTextWithShadow(textRenderer, "Your logo in the player list", left + 12, top + 31, MUTED);
         renderPreview(context);
-        context.drawTextWithShadow(textRenderer, "Visibility", left + 12, top + 114, WHITE);
+        context.drawTextWithShadow(textRenderer, "Visibility", left + 12, top + 131, WHITE);
         String status = switch (GlowTab.visibility()) {
             case LOADING -> "Checking your Glow account…";
             case UNLINKED -> "Link your Minecraft account to share your badge.";
@@ -92,17 +92,18 @@ final class BadgeSettingsScreen extends Screen {
             case ERROR -> "Could not reach Glow. Try again.";
         };
         context.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(status, panelWidth - 24),
-            left + 12, top + 128, MUTED);
+            left + 12, top + 145, MUTED);
         super.render(context, mouseX, mouseY, delta);
     }
 
     private void renderPreview(DrawContext context) {
         int start = left + 12;
         int right = left + panelWidth - 12;
-        context.fill(start, top + 48, right, top + 104, 0xFF130F20);
+        context.fill(start, top + 48, right, top + 121, 0xFF130F20);
         drawRow(context, GlowTab.Badge.STANDARD, "Standard", start + 4, right - 4, top + 52, 0xFF252032);
         drawRow(context, GlowTab.Badge.PREMIUM, "Premium", start + 4, right - 4, top + 69, 0xFF252032);
         drawRow(context, GlowTab.Badge.OG, "OG", start + 4, right - 4, top + 86, 0xFF214631);
+        drawRow(context, GlowTab.Badge.OWNER, "Owner", start + 4, right - 4, top + 103, 0xFF38252F);
     }
 
     private void drawRow(DrawContext context, GlowTab.Badge badge, String name, int start, int end, int y, int color) {

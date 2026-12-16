@@ -10,6 +10,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -22,7 +23,7 @@ import net.minecraft.client.network.PlayerListEntry;
 
 public final class GlowTab implements ClientModInitializer {
     public enum Badge {
-        STANDARD, PREMIUM, OG, PREMIUM_OG;
+        STANDARD, PREMIUM, OG, PREMIUM_OG, OWNER;
 
         public boolean premium() {
             return this == PREMIUM || this == PREMIUM_OG;
@@ -157,7 +158,7 @@ public final class GlowTab implements ClientModInitializer {
         try {
             if (failure != null || response.statusCode() != 200) throw new IllegalStateException();
             JsonObject result = JsonParser.parseString(response.body()).getAsJsonObject();
-            if (query) updateBadges(result.getAsJsonObject("badges"), players);
+            if (query) updateBadges(result, players);
             if (!sameAccount || settingsAccount.isEmpty() || requestedSharing != null) return;
             boolean shared = result.get("sharing").getAsBoolean();
             visibility = !result.get("linked").getAsBoolean() ? Visibility.UNLINKED
@@ -171,7 +172,16 @@ public final class GlowTab implements ClientModInitializer {
         }
     }
 
-    private static void updateBadges(JsonObject data, List<UUID> players) {
+    private static void updateBadges(JsonObject response, List<UUID> players) {
+        JsonObject data = response.getAsJsonObject("badges");
+        var owners = new HashSet<String>();
+        if (response.get("owners") instanceof JsonArray values) {
+            for (JsonElement value : values) {
+                if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()) {
+                    owners.add(value.getAsString());
+                }
+            }
+        }
         Map<UUID, Badge> found = new HashMap<>();
         for (UUID player : players) {
             JsonElement value = data.get(player.toString());
@@ -183,7 +193,9 @@ public final class GlowTab implements ClientModInitializer {
                 case "premium_og" -> Badge.PREMIUM_OG;
                 default -> null;
             };
-            if (badge != null) found.put(player, badge);
+            if (badge != null) {
+                found.put(player, owners.contains(player.toString()) ? Badge.OWNER : badge);
+            }
         }
         badges = Map.copyOf(found);
         badgesExpireAt = System.nanoTime() + BADGE_LIFETIME;

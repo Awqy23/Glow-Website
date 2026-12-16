@@ -12,11 +12,16 @@ final class BadgeButton extends ClickableWidget {
     private final Runnable action;
     private final boolean primary;
     private Boolean checked;
+    private Text icon;
 
     BadgeButton(int x, int y, int width, int height, String label, boolean primary, Runnable action) {
         super(x, y, width, height, Text.literal(label));
         this.primary = primary;
         this.action = action;
+    }
+
+    void setIcon(Text value) {
+        icon = value;
     }
 
     void setChecked(Boolean value) {
@@ -58,7 +63,7 @@ final class BadgeButton extends ClickableWidget {
         int textY = y + (h - 8) / 2;
         int textColor = active ? 0xFFF9F2FF : 0xFFAE9DBC;
         if (checked == null) {
-            context.drawCenteredTextWithShadow(text, getMessage(), x + w / 2, textY, textColor);
+            context.drawCenteredTextWithShadow(text, icon == null ? getMessage() : icon, x + w / 2, textY, textColor);
             return;
         }
 

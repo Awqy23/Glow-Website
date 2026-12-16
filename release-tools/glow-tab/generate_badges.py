@@ -25,9 +25,21 @@ FOUNDER = (
     "..LWWSL..",
     "...SLS...",
 )
+OWNER = (
+    "H...H...H",
+    "WH.HWH.HW",
+    "WHWWLWWLW",
+    ".WHHRHLW.",
+    ".LHRWRLL.",
+    "..LRRLL..",
+    "..SSSSS..",
+    "...S.S...",
+)
 SILVER = {"H": (244, 250, 255), "W": (255, 255, 255), "L": (205, 221, 246), "S": (126, 145, 180)}
 GOLD = {"H": (255, 228, 149), "W": (255, 203, 91), "L": (229, 153, 43), "S": (152, 90, 30)}
 VIOLET = {"H": (232, 206, 255), "W": (209, 146, 255), "L": (158, 95, 231), "S": (99, 50, 165)}
+CROWN = {"H": (255, 242, 179), "W": (255, 187, 54), "L": (224, 113, 30),
+         "R": (251, 67, 103), "S": (134, 54, 35)}
 FONT_ROOT = Path(__file__).parent / "src/main/resources/assets/glow_tab"
 
 
@@ -61,6 +73,7 @@ def main():
     symbols += [icon(FOUNDER, VIOLET)]
     tempered = {**VIOLET, "H": GOLD["H"], "W": GOLD["W"]}
     symbols += [icon(FOUNDER, tempered, glint) for glint in [None, *phases]]
+    symbols.append(icon(OWNER, CROWN))
     width, height = SIZE
     for glyph in symbols:
         assert len(glyph) == height and all(len(row) == width * 4 for row in glyph)
