@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom-remap' version '1.14.10'
 }
 group = 'eu.away'
-version = '1.0.0'
+version = '1.0.1'
 repositories {
     mavenCentral()
     maven { url = 'https://maven.fabricmc.net/' }
@@ -17,4 +17,9 @@ java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
 tasks.withType(JavaCompile).configureEach {
     options.release = 21
     options.encoding = 'UTF-8'
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
 }

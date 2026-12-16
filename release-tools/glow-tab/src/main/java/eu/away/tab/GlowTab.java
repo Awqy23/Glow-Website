@@ -15,15 +15,10 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import eu.away.tab.mixin.PlayerListEntriesAccessor;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.text.Text;
-
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
 
 public final class GlowTab implements ClientModInitializer {
     public enum Badge {
@@ -44,44 +39,55 @@ public final class GlowTab implements ClientModInitializer {
     private static final long QUERY_INTERVAL = TimeUnit.SECONDS.toNanos(8);
     private static final long HEARTBEAT_INTERVAL = TimeUnit.SECONDS.toNanos(18);
     private static final long BADGE_LIFETIME = TimeUnit.SECONDS.toNanos(20);
-        private static Map<UUID, Badge> badges = Map.of();
+    private static Map<UUID, Badge> badges = Map.of();
     private static long badgesExpireAt, nextQuery, nextHeartbeat;
     private static ClientPlayNetworkHandler currentServer;
     private static boolean inFlight;
     private static Boolean requestedSharing;
     private static UUID hiddenSelf;
+    private static String settingsAccount = "";
+    private static Visibility visibility = Visibility.LOADING;
+    private static boolean needsSettings = true;
+    private static boolean savingSettings;
+
+    enum Visibility { LOADING, UNLINKED, HIDDEN, SHARED, ERROR }
+    private static List<PlayerListEntry> tabEntries = List.of();
 
     @Override
     public void onInitializeClient() {
+        BadgeMenu.register();
         ClientTickEvents.END_CLIENT_TICK.register(GlowTab::tick);
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(
-            literal("glowtabbadge")
-                .executes(context -> {
-                    context.getSource().sendFeedback(Text.literal(
-                        "Use /glowtabbadge on or /glowtabbadge off. New accounts start hidden."));
-                    return 1;
-                })
-                .then(literal("on").executes(context -> setSharing(context.getSource().getClient(), true)))
-                .then(literal("off").executes(context -> setSharing(context.getSource().getClient(), false)))));
     }
 
     public static Badge badge(UUID player) {
         return !player.equals(hiddenSelf) && System.nanoTime() - badgesExpireAt < 0 ? badges.get(player) : null;
     }
 
+    public static void setTabEntries(List<PlayerListEntry> entries) {
+        tabEntries = entries;
+    }
+
     public static boolean isFriend(PlayerListEntry entry) {
         return FriendsAccess.isFriend(entry.getProfile().name());
     }
 
-    private static int setSharing(MinecraftClient client, boolean show) {
-        if (FriendsAccess.session().isEmpty()) {
-            message(client, "Open Glow Friends → Account and link your Minecraft account first.");
-            return 0;
-        }
+    static Visibility visibility() {
+        return visibility;
+    }
+
+    static boolean saving() {
+        return savingSettings || requestedSharing != null;
+    }
+
+    static void refreshSettings() {
+        needsSettings = true;
+        visibility = FriendsAccess.session().isEmpty() ? Visibility.UNLINKED : Visibility.LOADING;
+    }
+
+    static void setSharing(boolean show) {
+        if (visibility != Visibility.HIDDEN && visibility != Visibility.SHARED) return;
         requestedSharing = show;
-        if (!show) hiddenSelf = client.getSession().getUuidOrNull();
-        message(client, show ? "Turning on your Glow badge…" : "Hiding your Glow badge…");
-        return 1;
+        if (!show) hiddenSelf = MinecraftClient.getInstance().getSession().getUuidOrNull();
     }
 
     private static void tick(MinecraftClient client) {
@@ -91,26 +97,35 @@ public final class GlowTab implements ClientModInitializer {
         if (currentServer != server) {
             currentServer = server;
             badges = Map.of();
+            tabEntries = List.of();
             nextQuery = now;
             nextHeartbeat = now;
+        }
+        String token = FriendsAccess.session();
+        if (!settingsAccount.equals(token)) {
+            settingsAccount = token;
+            requestedSharing = null;
+            refreshSettings();
         }
         if (inFlight) return;
 
         Boolean toggle = requestedSharing;
         boolean showList = server != null && client.options.playerListKey.isPressed();
-        String token = FriendsAccess.session();
         boolean query = showList && now - nextQuery >= 0;
         boolean heartbeat = server != null && !token.isEmpty() && now - nextHeartbeat >= 0;
-        if (toggle == null && !query && !heartbeat) return;
+        boolean settings = client.currentScreen instanceof BadgeSettingsScreen && needsSettings && !token.isEmpty();
+        if (toggle == null && !query && !heartbeat && !settings) return;
+        if (settings) needsSettings = false;
 
         JsonObject payload = new JsonObject();
-        var tab = (PlayerListEntriesAccessor) client.inGameHud.getPlayerListHud();
-        List<UUID> visible = query ? tab.glowTabEntries().stream()
-            .map(entry -> entry.getProfile().id()).distinct().toList() : List.of();
+        var roster = query && tabEntries.isEmpty() ? server.getListedPlayerListEntries() : tabEntries;
+        List<UUID> visible = query ? roster.stream()
+            .map(entry -> entry.getProfile().id()).distinct().limit(80).toList() : List.of();
         JsonArray players = new JsonArray();
         visible.forEach(id -> players.add(id.toString()));
         payload.add("players", players);
         if (toggle != null) {
+            savingSettings = true;
             payload.addProperty("sharing", toggle);
             requestedSharing = null;
         }
@@ -129,30 +144,29 @@ public final class GlowTab implements ClientModInitializer {
             .whenComplete((response, failure) -> client.execute(() -> {
                 inFlight = false;
                 boolean sameServer = currentServer == server && client.getNetworkHandler() == server;
-                finish(client, response, failure, toggle, sameServer && query, visible);
+                boolean sameAccount = token.equals(FriendsAccess.session());
+                finish(response, failure, toggle, sameServer && query, visible,
+                    sameAccount, settings || toggle != null);
             }));
     }
 
-    private static void finish(MinecraftClient client, HttpResponse<String> response, Throwable failure,
-                               Boolean toggle, boolean query, List<UUID> players) {
+    private static void finish(HttpResponse<String> response, Throwable failure,
+                               Boolean toggle, boolean query, List<UUID> players,
+                               boolean sameAccount, boolean changedSettings) {
+        if (toggle != null) savingSettings = false;
         try {
             if (failure != null || response.statusCode() != 200) throw new IllegalStateException();
             JsonObject result = JsonParser.parseString(response.body()).getAsJsonObject();
             if (query) updateBadges(result.getAsJsonObject("badges"), players);
-            if (toggle == null || requestedSharing != null) return;
-            if (!result.get("linked").getAsBoolean()) {
-                message(client, "Open Glow Friends → Account and link your Minecraft account first.");
-            } else if (result.get("sharing").getAsBoolean() == toggle) {
-                if (toggle) hiddenSelf = null;
-                message(client, toggle ? "Your Glow tab badge is visible to Glow players."
-                    : "Your Glow tab badge is hidden.");
-                nextQuery = System.nanoTime();
-            } else {
-                message(client, "The badge setting could not be saved.");
-            }
-        } catch (RuntimeException e) {
-            if (toggle != null && requestedSharing == null) {
-                message(client, "The badge service could not save your setting. Try the command again.");
+            if (!sameAccount || settingsAccount.isEmpty() || requestedSharing != null) return;
+            boolean shared = result.get("sharing").getAsBoolean();
+            visibility = !result.get("linked").getAsBoolean() ? Visibility.UNLINKED
+                : shared ? Visibility.SHARED : Visibility.HIDDEN;
+            if (shared) hiddenSelf = null;
+            if (toggle != null) nextQuery = System.nanoTime();
+        } catch (RuntimeException error) {
+            if (sameAccount && changedSettings && requestedSharing == null) {
+                visibility = Visibility.ERROR;
             }
         }
     }
@@ -173,9 +187,5 @@ public final class GlowTab implements ClientModInitializer {
         }
         badges = Map.copyOf(found);
         badgesExpireAt = System.nanoTime() + BADGE_LIFETIME;
-    }
-
-    private static void message(MinecraftClient client, String message) {
-        if (client.player != null) client.player.sendMessage(Text.literal("[Glow] " + message), false);
     }
 }

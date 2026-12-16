@@ -25,7 +25,9 @@ def package(original: Path, overlay: Path, output: Path, version: str) -> None:
                     data = data.replace(current, updated)
                 result.writestr(info, data)
         for name in patch.namelist():
-            if (name.startswith("eu/away/tab/") and name.endswith(".class")) or name == "glow_tab.mixins.json":
+            shared_class = name.startswith("eu/away/tab/") and name.endswith(".class")
+            shared_asset = name.startswith("assets/glow_tab/") and not name.endswith("/")
+            if shared_class or shared_asset or name == "glow_tab.mixins.json":
                 if name in base.namelist():
                     raise ValueError(f"{name} already exists in the source release")
                 result.writestr(name, patch.read(name))
@@ -40,7 +42,9 @@ def package(original: Path, overlay: Path, output: Path, version: str) -> None:
             if name in client_versions:
                 original_data = original_data.replace(b"0.20.33", version.encode("ascii"))
             assert result.read(name) == original_data
-        assert "eu/away/tab/GlowTab.class" in result.namelist()
+        for name in ("eu/away/tab/GlowTab.class", "assets/glow_tab/font/badges.json",
+                     "assets/glow_tab/textures/font/badges.png"):
+            assert name in result.namelist()
 
 
 if __name__ == "__main__":

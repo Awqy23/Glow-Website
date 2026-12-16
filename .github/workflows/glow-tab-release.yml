@@ -1,4 +1,4 @@
-name: Release Glow Tab Badges
+name: Release Glow Tab Badge Design
 on:
   push:
     branches: [release/glow-tab-badges]
@@ -22,7 +22,9 @@ jobs:
         with:
           gradle-version: '9.2.1'
       - name: Build the shared tab classes
-        run: gradle --no-daemon -p release-tools/glow-tab build
+        run: |
+          python3 release-tools/glow-tab/generate_badges.py
+          gradle --no-daemon -p release-tools/glow-tab build
       - name: Build both editions from pinned current releases
         run: |
           set -euo pipefail
@@ -33,16 +35,16 @@ jobs:
           3520e988df33fb51ec98b0247db80bfed10ec300baab2df8cfe1370875618c96  inputs/client.jar
           a684d33d5e5bf4c69d2f3ee25c258455182f60320d4afed713864900053fdd31  inputs/cosmetics.jar
           HASHES
-          overlay=release-tools/glow-tab/build/libs/glow-tab-1.0.0.jar
-          python3 release-tools/glow-tab/package_release.py inputs/client.jar "$overlay" release-bin/GlowClient.jar 0.20.34
-          python3 release-tools/glow-tab/package_release.py inputs/cosmetics.jar "$overlay" release-bin/GlowCosmetics.jar 1.6.8
+          overlay=release-tools/glow-tab/build/libs/glow-tab-1.0.1.jar
+          python3 release-tools/glow-tab/package_release.py inputs/client.jar "$overlay" release-bin/GlowClient.jar 0.20.35
+          python3 release-tools/glow-tab/package_release.py inputs/cosmetics.jar "$overlay" release-bin/GlowCosmetics.jar 1.6.9
           sha256sum release-bin/*.jar
       - name: Publish the verified packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          summary='Glow tab badges, Premium shimmer, a separate OG icon, and green friend rows. Toggle your badge with /glowtabbadge on or /glowtabbadge off.'
+          summary='New Glow logo, shimmering gold Premium logo, and a distinct OG crest. Open Glow Friends → Tab badge to manage visibility. Each player gets one badge.'
           publish() {
             local tag="$1" title="$2" jar="$3" latest="$4"
             if gh release view "$tag" > /dev/null 2>&1; then
@@ -52,5 +54,5 @@ jobs:
               gh release create "$tag" "$jar" --target "$GITHUB_SHA" --title "$title" --notes "$summary" --latest="$latest"
             fi
           }
-          publish cosmetics-v1.6.8 'Glow Cosmetics 1.6.8' release-bin/GlowCosmetics.jar false
-          publish v0.20.34 'Glow Client 0.20.34' release-bin/GlowClient.jar true
+          publish cosmetics-v1.6.9 'Glow Cosmetics 1.6.9' release-bin/GlowCosmetics.jar false
+          publish v0.20.35 'Glow Client 0.20.35' release-bin/GlowClient.jar true
