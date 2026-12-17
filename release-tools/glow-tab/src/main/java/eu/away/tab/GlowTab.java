@@ -48,6 +48,7 @@ public final class GlowTab implements ClientModInitializer {
     private static UUID hiddenSelf;
     private static String settingsAccount = "";
     private static Visibility visibility = Visibility.LOADING;
+    private static boolean needsInitialSync;
     private static boolean needsSettings = true;
     private static boolean savingSettings;
 
@@ -105,6 +106,8 @@ public final class GlowTab implements ClientModInitializer {
         String token = FriendsAccess.session();
         if (!settingsAccount.equals(token)) {
             settingsAccount = token;
+            needsInitialSync = !token.isEmpty();
+            nextHeartbeat = now;
             requestedSharing = null;
             refreshSettings();
         }
@@ -113,7 +116,7 @@ public final class GlowTab implements ClientModInitializer {
         Boolean toggle = requestedSharing;
         boolean showList = server != null && client.options.playerListKey.isPressed();
         boolean query = showList && now - nextQuery >= 0;
-        boolean heartbeat = server != null && !token.isEmpty() && now - nextHeartbeat >= 0;
+        boolean heartbeat = (server != null || needsInitialSync) && !token.isEmpty() && now - nextHeartbeat >= 0;
         boolean settings = client.currentScreen instanceof BadgeSettingsScreen && needsSettings && !token.isEmpty();
         if (toggle == null && !query && !heartbeat && !settings) return;
         if (settings) needsSettings = false;
@@ -131,6 +134,7 @@ public final class GlowTab implements ClientModInitializer {
             requestedSharing = null;
         }
         payload.addProperty("playing", server != null);
+        if (!token.isEmpty()) payload.addProperty("default_on", true);
 
         HttpRequest.Builder request = HttpRequest.newBuilder(ENDPOINT)
             .timeout(Duration.ofSeconds(7))
@@ -160,6 +164,7 @@ public final class GlowTab implements ClientModInitializer {
             JsonObject result = JsonParser.parseString(response.body()).getAsJsonObject();
             if (query) updateBadges(result, players);
             if (!sameAccount || settingsAccount.isEmpty() || requestedSharing != null) return;
+            needsInitialSync = false;
             boolean shared = result.get("sharing").getAsBoolean();
             visibility = !result.get("linked").getAsBoolean() ? Visibility.UNLINKED
                 : shared ? Visibility.SHARED : Visibility.HIDDEN;

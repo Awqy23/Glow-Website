@@ -38,12 +38,13 @@ Deno.serve(async (request: Request) => {
   if (!body || !Array.isArray(body.players) || body.players.length > 80 ||
       !body.players.every((id: unknown) => typeof id === "string" && uuidPattern.test(id)) ||
       typeof body.playing !== "boolean" ||
+      ("default_on" in body && typeof body.default_on !== "boolean") ||
       ("sharing" in body && typeof body.sharing !== "boolean")) {
     return reply({ error: "invalid_request" }, 400);
   }
 
   const token = request.headers.get("Authorization")?.match(/^Bearer ([0-9a-f]{64})$/)?.[1];
-  if ("sharing" in body && !token) return reply({ error: "invalid_session" }, 401);
+  if (("sharing" in body || body.default_on === true) && !token) return reply({ error: "invalid_session" }, 401);
   const digest = token
     ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token))),
         byte => byte.toString(16).padStart(2, "0")).join("")
@@ -52,7 +53,9 @@ Deno.serve(async (request: Request) => {
   const headers: Record<string, string> = { apikey: key, "Content-Type": "application/json" };
   if (legacyKey) headers.Authorization = "Bearer " + legacyKey;
   try {
-    const upstream = await fetch(url + "/rest/v1/rpc/glow_tab_badges_v1", {
+    const useDefault = body.default_on === true;
+    const rpc = useDefault ? "glow_tab_badges_v2" : "glow_tab_badges_v1";
+    const upstream = await fetch(url + "/rest/v1/rpc/" + rpc, {
       method: "POST",
       headers,
       body: JSON.stringify({
@@ -60,6 +63,7 @@ Deno.serve(async (request: Request) => {
         player_ids: [...new Set(body.players)],
         sharing: body.sharing ?? null,
         playing: body.playing,
+        ...(useDefault ? { default_on: true } : {}),
       }),
       signal: AbortSignal.timeout(4500),
     });

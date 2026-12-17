@@ -2,6 +2,6 @@
   "required": false,
   "package": "eu.away.tab.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["PlayerListHudMixin"],
+  "client": ["PlayerListHudMixin", "NoRiskTabIconMixin"],
   "injectors": { "defaultRequire": 0 }
 }
