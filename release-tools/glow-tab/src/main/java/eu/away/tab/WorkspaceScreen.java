@@ -96,7 +96,7 @@ final class WorkspaceScreen extends Screen {
     }
 
     private void openModules() {
-        client.setScreen(WorkspaceData.current.customLayout ? new ModuleCanvas(parent, false, false) : WorkspaceNative.root(parent));
+        client.setScreen(WorkspaceNative.moduleMenu(parent));
     }
 
     private void layouts() {

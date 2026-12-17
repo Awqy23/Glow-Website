@@ -35,16 +35,16 @@ jobs:
           3520e988df33fb51ec98b0247db80bfed10ec300baab2df8cfe1370875618c96  inputs/client.jar
           a684d33d5e5bf4c69d2f3ee25c258455182f60320d4afed713864900053fdd31  inputs/cosmetics.jar
           HASHES
-          overlay=release-tools/glow-tab/build/libs/glow-tab-1.0.7.jar
-          python3 release-tools/glow-tab/package_release.py inputs/client.jar "$overlay" release-bin/GlowClient.jar 0.20.41
-          python3 release-tools/glow-tab/package_release.py inputs/cosmetics.jar "$overlay" release-bin/GlowCosmetics.jar 1.6.15
+          overlay=release-tools/glow-tab/build/libs/glow-tab-1.0.8.jar
+          python3 release-tools/glow-tab/package_release.py inputs/client.jar "$overlay" release-bin/GlowClient.jar 0.20.42
+          python3 release-tools/glow-tab/package_release.py inputs/cosmetics.jar "$overlay" release-bin/GlowCosmetics.jar 1.6.16
           sha256sum release-bin/*.jar
       - name: Publish the verified packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          summary='Shared Glow badges stay visible in the tab list while Player Hider is on. Player Hider still displays anonymous player names.'
+          summary='The menu hotkey opens the new Glow hub. Open your modules, clips, cosmetics, Premium settings, emotes, and friends from one screen. Watching clips is free. Premium unlocks uploads and up to three name effects. T-Pose is free, and friends can be added by verified Minecraft name or Glow code.'
           publish() {
             local tag="$1" title="$2" jar="$3" latest="$4"
             local draft has_asset
@@ -64,5 +64,5 @@ jobs:
               gh release edit "$tag" --draft=false --latest="$latest"
             fi
           }
-          publish cosmetics-v1.6.15 'Glow Cosmetics 1.6.15' release-bin/GlowCosmetics.jar false
-          publish v0.20.41 'Glow Client 0.20.41' release-bin/GlowClient.jar true
+          publish cosmetics-v1.6.16 'Glow Cosmetics 1.6.16' release-bin/GlowCosmetics.jar false
+          publish v0.20.42 'Glow Client 0.20.42' release-bin/GlowClient.jar true

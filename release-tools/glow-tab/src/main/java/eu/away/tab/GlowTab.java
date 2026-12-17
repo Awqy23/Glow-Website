@@ -87,6 +87,12 @@ public final class GlowTab implements ClientModInitializer {
         visibility = FriendsAccess.session().isEmpty() ? Visibility.UNLINKED : Visibility.LOADING;
     }
 
+    static void refreshStyles() {
+        needsInitialSync = true;
+        nextHeartbeat = System.nanoTime();
+        nextQuery = nextHeartbeat;
+    }
+
     static void setSharing(boolean show) {
         if (visibility != Visibility.HIDDEN && visibility != Visibility.SHARED) return;
         requestedSharing = show;
@@ -96,10 +102,12 @@ public final class GlowTab implements ClientModInitializer {
     private static void tick(MinecraftClient client) {
         long now = System.nanoTime();
         var server = client.getNetworkHandler();
+        GlowEmote.tick(client);
         FriendsAccess.refresh();
         if (currentServer != server) {
             currentServer = server;
             badges = Map.of();
+            GlowNameStyle.updateShared(Map.of());
             tabEntries = List.of();
             nextQuery = now;
             nextHeartbeat = now;
@@ -116,16 +124,22 @@ public final class GlowTab implements ClientModInitializer {
 
         Boolean toggle = requestedSharing;
         boolean showList = server != null && client.options.playerListKey.isPressed();
-        boolean query = showList && now - nextQuery >= 0;
+        boolean query = server != null && client.world != null
+            && (showList || client.world.getPlayers().size() > 1) && now - nextQuery >= 0;
         boolean heartbeat = (server != null || needsInitialSync) && !token.isEmpty() && now - nextHeartbeat >= 0;
         boolean settings = client.currentScreen instanceof BadgeSettingsScreen && needsSettings && !token.isEmpty();
         if (toggle == null && !query && !heartbeat && !settings) return;
         if (settings) needsSettings = false;
 
         JsonObject payload = new JsonObject();
-        var roster = query && tabEntries.isEmpty() ? server.getListedPlayerListEntries() : tabEntries;
-        List<UUID> visible = query ? roster.stream()
-            .map(entry -> entry.getProfile().id()).distinct().limit(80).toList() : List.of();
+        List<UUID> visible = List.of();
+        if (query) {
+            var displayed = showList && !tabEntries.isEmpty() ? tabEntries.stream()
+                .map(entry -> entry.getProfile().id()) : client.world.getPlayers().stream()
+                .map(player -> player.getUuid());
+            visible = java.util.stream.Stream.concat(displayed, server.getListedPlayerListEntries().stream()
+                .map(entry -> entry.getProfile().id())).distinct().limit(80).toList();
+        }
         JsonArray players = new JsonArray();
         visible.forEach(id -> players.add(id.toString()));
         payload.add("players", players);
@@ -135,7 +149,14 @@ public final class GlowTab implements ClientModInitializer {
             requestedSharing = null;
         }
         payload.addProperty("playing", server != null);
-        if (!token.isEmpty()) payload.addProperty("default_on", true);
+        if (!token.isEmpty()) {
+            payload.addProperty("default_on", true);
+            if (heartbeat) {
+                var nameStyles = GlowNameStyle.settingsPayload();
+                if (nameStyles != null) payload.add("name_styles", nameStyles);
+            }
+        }
+        payload.addProperty("want_styles", true);
 
         HttpRequest.Builder request = HttpRequest.newBuilder(ENDPOINT)
             .timeout(Duration.ofSeconds(7))
@@ -146,12 +167,13 @@ public final class GlowTab implements ClientModInitializer {
         if (query) nextQuery = now + QUERY_INTERVAL;
         if (heartbeat || toggle != null) nextHeartbeat = now + HEARTBEAT_INTERVAL;
         inFlight = true;
+        List<UUID> queriedPlayers = visible;
         HTTP.sendAsync(request.build(), HttpResponse.BodyHandlers.ofString())
             .whenComplete((response, failure) -> client.execute(() -> {
                 inFlight = false;
                 boolean sameServer = currentServer == server && client.getNetworkHandler() == server;
                 boolean sameAccount = token.equals(FriendsAccess.session());
-                finish(response, failure, toggle, sameServer && query, visible,
+                finish(response, failure, toggle, sameServer && query, queriedPlayers,
                     sameAccount, settings || toggle != null);
             }));
     }
@@ -180,6 +202,7 @@ public final class GlowTab implements ClientModInitializer {
 
     private static void updateBadges(JsonObject response, List<UUID> players) {
         JsonObject data = response.getAsJsonObject("badges");
+        JsonObject nameStyles = response.get("name_styles") instanceof JsonObject values ? values : new JsonObject();
         var owners = new HashSet<String>();
         if (response.get("owners") instanceof JsonArray values) {
             for (JsonElement value : values) {
@@ -189,6 +212,7 @@ public final class GlowTab implements ClientModInitializer {
             }
         }
         Map<UUID, Badge> found = new HashMap<>();
+        Map<UUID, List<String>> styles = new HashMap<>();
         for (UUID player : players) {
             JsonElement value = data.get(player.toString());
             if (value == null || !value.isJsonPrimitive()) continue;
@@ -201,9 +225,12 @@ public final class GlowTab implements ClientModInitializer {
             };
             if (badge != null) {
                 found.put(player, owners.contains(player.toString()) ? Badge.OWNER : badge);
+                var effects = GlowNameStyle.fromJson(nameStyles.get(player.toString()));
+                if (!effects.isEmpty()) styles.put(player, effects);
             }
         }
         badges = Map.copyOf(found);
         badgesExpireAt = System.nanoTime() + BADGE_LIFETIME;
+        GlowNameStyle.updateShared(styles);
     }
 }

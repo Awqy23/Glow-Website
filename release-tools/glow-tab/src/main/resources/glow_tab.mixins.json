@@ -2,6 +2,21 @@
   "required": false,
   "package": "eu.away.tab.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["PlayerListHudMixin", "NoRiskTabIconMixin", "CosmeticsHudLayoutMixin", "CharacterArmorMixin"],
-  "injectors": { "defaultRequire": 0 }
+  "client": [
+    "PlayerListHudMixin",
+    "NoRiskTabIconMixin",
+    "CosmeticsHudLayoutMixin",
+    "CharacterArmorMixin",
+    "ClientMenuKeyMixin",
+    "CosmeticsMenuKeyMixin",
+    "FriendNameMixin",
+    "FriendNameHintMixin",
+    "PremiumClipMixin",
+    "PlayerEmoteMixin",
+    "CharacterEmoteMixin",
+    "PlayerNameEffectsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
 }

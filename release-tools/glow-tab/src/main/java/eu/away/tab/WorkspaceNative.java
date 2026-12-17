@@ -93,6 +93,10 @@ final class WorkspaceNative {
             : (Screen) call("CosmeticsScreen", "open", new Class<?>[]{Screen.class}, null, parent);
     }
 
+    static Screen moduleMenu(Screen parent) {
+        return WorkspaceData.current.customLayout ? new ModuleCanvas(parent, false, false) : root(parent);
+    }
+
     static List<Module> modules() {
         var modules = new ArrayList<Module>();
         String name = CLIENT ? "State$Module" : "VisualSettings$Effect";

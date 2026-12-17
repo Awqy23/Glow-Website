@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import eu.away.tab.BadgeIcons;
 import eu.away.tab.GlowTab;
+import eu.away.tab.GlowNameStyle;
 import java.util.List;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.PlayerListHud;
@@ -50,6 +51,7 @@ public abstract class PlayerListHudMixin {
     private Text glowTabBadge(PlayerListHud hud, PlayerListEntry entry, Operation<Text> original) {
         // Keep the label returned by Player Hider, including its anonymous placeholder.
         Text name = original.call(hud, entry);
+        name = GlowNameStyle.apply(name, entry.getProfile().id(), entry.getProfile().name());
         GlowTab.Badge badge = GlowTab.badge(entry.getProfile().id());
         return badge == null ? name : Text.empty().append(BadgeIcons.icon(badge)).append(" ").append(name);
     }

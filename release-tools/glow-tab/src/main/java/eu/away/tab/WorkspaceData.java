@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.LoggerFactory;
@@ -25,6 +26,7 @@ public final class WorkspaceData {
     Map<String, Look> profiles = new LinkedHashMap<>();
     Map<String, Window> windows = new LinkedHashMap<>();
     Map<String, Window> hud = new LinkedHashMap<>();
+    Map<String, List<String>> nameStyles = new LinkedHashMap<>();
 
     record Look(Map<String, String> appearance, Map<String, String> keys, Map<String, Window> hud) {}
     public record Window(float x, float y, float width, float height) {}
@@ -34,7 +36,10 @@ public final class WorkspaceData {
             if (Files.isRegularFile(FILE)) {
                 WorkspaceData data = GSON.fromJson(Files.readString(FILE), WorkspaceData.class);
                 if (data != null && data.outfits != null && data.profiles != null
-                    && data.windows != null && data.hud != null) return data;
+                    && data.windows != null && data.hud != null) {
+                    if (data.nameStyles == null) data.nameStyles = new LinkedHashMap<>();
+                    return data;
+                }
             }
         } catch (IOException | RuntimeException error) {
             LoggerFactory.getLogger("Glow Workspace").warn("Could not read the workspace file", error);
