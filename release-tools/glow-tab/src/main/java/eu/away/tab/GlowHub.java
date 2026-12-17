@@ -10,9 +10,15 @@ public final class GlowHub extends Screen {
     private int panelY;
     private int panelWidth;
     private boolean compact;
+    private final Screen parent;
 
     public GlowHub() {
+        this(null);
+    }
+
+    GlowHub(Screen parent) {
         super(Text.literal(WorkspaceData.CLIENT ? "Glow Client" : "Glow Cosmetics"));
+        this.parent = parent;
     }
 
     @Override protected void init() {
@@ -77,5 +83,9 @@ public final class GlowHub extends Screen {
 
     @Override public boolean shouldPause() {
         return false;
+    }
+
+    @Override public void close() {
+        client.setScreen(parent);
     }
 }

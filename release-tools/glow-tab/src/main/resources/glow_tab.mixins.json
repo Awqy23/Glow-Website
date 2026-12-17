@@ -14,7 +14,11 @@
     "PremiumClipMixin",
     "PlayerEmoteMixin",
     "CharacterEmoteMixin",
-    "PlayerNameEffectsMixin"
+    "PlayerNameEffectsMixin",
+    "ClientHomeMixin",
+    "CosmeticsHomeMixin",
+    "ClientSplashBrandMixin",
+    "CosmeticsSplashBrandMixin"
   ],
   "injectors": {
     "defaultRequire": 0
