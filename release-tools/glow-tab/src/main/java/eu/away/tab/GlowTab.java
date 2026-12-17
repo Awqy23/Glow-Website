@@ -58,6 +58,7 @@ public final class GlowTab implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         BadgeMenu.register();
+        GlowWorkspace.register();
         ClientTickEvents.END_CLIENT_TICK.register(GlowTab::tick);
     }
 

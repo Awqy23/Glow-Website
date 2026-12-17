@@ -47,7 +47,7 @@ final class BadgeMenu {
 
     static void openAccount(MinecraftClient client, Screen menu, Screen parent) {
         try {
-            Class<?> type = Class.forName(menu.getClass().getPackageName() + ".GlowAccountScreen");
+            Class<?> type = Class.forName(WorkspaceData.CLIENT ? "eu.away.client.GlowAccountScreen" : "eu.away.cosmetics.GlowAccountScreen");
             Constructor<?> constructor = type.getDeclaredConstructor(Screen.class);
             constructor.setAccessible(true);
             client.setScreen((Screen) constructor.newInstance(parent));

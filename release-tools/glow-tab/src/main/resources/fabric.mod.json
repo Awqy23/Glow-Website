@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "glow_tab",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "name": "Glow Tab Badges",
   "environment": "client",
   "entrypoints": { "client": ["eu.away.tab.GlowTab"] },
