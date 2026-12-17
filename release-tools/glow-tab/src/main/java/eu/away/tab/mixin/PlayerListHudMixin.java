@@ -1,5 +1,7 @@
 package eu.away.tab.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import eu.away.tab.BadgeIcons;
 import eu.away.tab.GlowTab;
 import java.util.List;
@@ -42,13 +44,14 @@ public abstract class PlayerListHudMixin {
         GlowTab.setTabEntries(glowTabEntries);
     }
 
-    @Inject(method = "getPlayerName", at = @At("RETURN"), cancellable = true, require = 0)
-    private void glowTabBadge(PlayerListEntry entry, CallbackInfoReturnable<Text> callback) {
-        Text name = callback.getReturnValue();
+    @WrapOperation(method = "render", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/hud/PlayerListHud;getPlayerName(Lnet/minecraft/client/network/PlayerListEntry;)Lnet/minecraft/text/Text;"),
+        require = 0)
+    private Text glowTabBadge(PlayerListHud hud, PlayerListEntry entry, Operation<Text> original) {
+        // Keep the label returned by Player Hider, including its anonymous placeholder.
+        Text name = original.call(hud, entry);
         GlowTab.Badge badge = GlowTab.badge(entry.getProfile().id());
-        if (badge == null || name.getString().equals("???")) return;
-
-        callback.setReturnValue(Text.empty().append(BadgeIcons.icon(badge)).append(" ").append(name));
+        return badge == null ? name : Text.empty().append(BadgeIcons.icon(badge)).append(" ").append(name);
     }
 
     @ModifyArg(method = "render", at = @At(value = "INVOKE",
