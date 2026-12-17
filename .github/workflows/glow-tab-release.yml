@@ -47,11 +47,21 @@ jobs:
           summary='Shared Glow badges stay visible in the tab list while Player Hider is on. Player Hider still displays anonymous player names.'
           publish() {
             local tag="$1" title="$2" jar="$3" latest="$4"
-            if gh release view "$tag" > /dev/null 2>&1; then
-              gh release download "$tag" --pattern "${jar##*/}" --output "$RUNNER_TEMP/existing-${jar##*/}"
-              cmp "$jar" "$RUNNER_TEMP/existing-${jar##*/}"
-            else
-              gh release create "$tag" "$jar" --target "$GITHUB_SHA" --title "$title" --notes "$summary" --latest="$latest"
+            local draft has_asset
+            if ! draft=$(gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null); then
+              gh release create "$tag" --draft --target "$GITHUB_SHA" --title "$title" --notes "$summary" || true
+              draft=$(gh release view "$tag" --json isDraft --jq '.isDraft')
+            fi
+            if [[ "$draft" == true ]]; then
+              has_asset=$(gh release view "$tag" --json assets --jq ".assets | any(.name == \"${jar##*/}\")")
+              if [[ "$has_asset" != true ]]; then
+                gh release upload "$tag" "$jar"
+              fi
+            fi
+            gh release download "$tag" --pattern "${jar##*/}" --output "$RUNNER_TEMP/existing-${jar##*/}"
+            cmp "$jar" "$RUNNER_TEMP/existing-${jar##*/}"
+            if [[ "$draft" == true ]]; then
+              gh release edit "$tag" --draft=false --latest="$latest"
             fi
           }
           publish cosmetics-v1.6.15 'Glow Cosmetics 1.6.15' release-bin/GlowCosmetics.jar false
