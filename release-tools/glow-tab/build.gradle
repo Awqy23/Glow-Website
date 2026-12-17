@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom-remap' version '1.14.10'
 }
 group = 'eu.away'
-version = '1.0.4'
+version = '1.0.5'
 repositories {
     mavenCentral()
     maven { url = 'https://maven.fabricmc.net/' }

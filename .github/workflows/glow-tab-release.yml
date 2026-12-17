@@ -35,16 +35,16 @@ jobs:
           3520e988df33fb51ec98b0247db80bfed10ec300baab2df8cfe1370875618c96  inputs/client.jar
           a684d33d5e5bf4c69d2f3ee25c258455182f60320d4afed713864900053fdd31  inputs/cosmetics.jar
           HASHES
-          overlay=release-tools/glow-tab/build/libs/glow-tab-1.0.4.jar
-          python3 release-tools/glow-tab/package_release.py inputs/client.jar "$overlay" release-bin/GlowClient.jar 0.20.38
-          python3 release-tools/glow-tab/package_release.py inputs/cosmetics.jar "$overlay" release-bin/GlowCosmetics.jar 1.6.12
+          overlay=release-tools/glow-tab/build/libs/glow-tab-1.0.5.jar
+          python3 release-tools/glow-tab/package_release.py inputs/client.jar "$overlay" release-bin/GlowClient.jar 0.20.39
+          python3 release-tools/glow-tab/package_release.py inputs/cosmetics.jar "$overlay" release-bin/GlowCosmetics.jar 1.6.13
           sha256sum release-bin/*.jar
       - name: Publish the verified packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          summary='New Glow workspace: per-server profiles, Cosmetics Locker, keybind conflicts, HUD editing, resizable Custom module panels and Quick Join. Open the Glow button in the module menu.'
+          summary='Premium Gold now covers the Glow workspace, server profiles, Cosmetics Locker, keybind conflicts, custom module panels, HUD editing, badge settings, and Quick Join. Open Glow → Menu layouts → Appearance to switch themes.'
           publish() {
             local tag="$1" title="$2" jar="$3" latest="$4"
             if gh release view "$tag" > /dev/null 2>&1; then
@@ -54,5 +54,5 @@ jobs:
               gh release create "$tag" "$jar" --target "$GITHUB_SHA" --title "$title" --notes "$summary" --latest="$latest"
             fi
           }
-          publish cosmetics-v1.6.12 'Glow Cosmetics 1.6.12' release-bin/GlowCosmetics.jar false
-          publish v0.20.38 'Glow Client 0.20.38' release-bin/GlowClient.jar true
+          publish cosmetics-v1.6.13 'Glow Cosmetics 1.6.13' release-bin/GlowCosmetics.jar false
+          publish v0.20.39 'Glow Client 0.20.39' release-bin/GlowClient.jar true

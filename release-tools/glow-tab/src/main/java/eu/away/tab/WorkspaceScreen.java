@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.multiplayer.ConnectScreen;
@@ -29,7 +28,7 @@ import org.joml.Vector3f;
 final class WorkspaceScreen extends Screen {
     enum Page {
         HOME("Glow"), PROFILES("Server profiles"), LOCKER("Cosmetics Locker"),
-        KEYS("Keybind conflicts"), SERVERS("Quick Join"), LAYOUTS("Menu layouts");
+        KEYS("Keybind conflicts"), SERVERS("Quick Join"), LAYOUTS("Menu layouts"), CONFIRM_JOIN("Switch server");
         final String label;
         Page(String label) { this.label = label; }
     }
@@ -50,11 +49,17 @@ final class WorkspaceScreen extends Screen {
     private float rotation = 180f;
     private boolean rotating;
     private boolean glowKeysOnly = true;
+    private ServerInfo destination;
 
     WorkspaceScreen(Screen parent, Page page) {
         super(Text.literal(page.label));
         this.parent = parent;
         this.page = page;
+    }
+
+    private WorkspaceScreen(WorkspaceScreen parent, ServerInfo destination) {
+        this(parent, Page.CONFIRM_JOIN);
+        this.destination = destination;
     }
 
     @Override
@@ -73,6 +78,7 @@ final class WorkspaceScreen extends Screen {
             case KEYS -> keys();
             case SERVERS -> servers();
             case LAYOUTS -> layouts();
+            case CONFIRM_JOIN -> confirmJoin();
         }
     }
 
@@ -107,6 +113,7 @@ final class WorkspaceScreen extends Screen {
             client.setScreen(new ModuleCanvas(this, true, false));
         });
         if (WorkspaceData.current.customLayout) row("Open custom panels", this::openModules);
+        row("Appearance", () -> client.setScreen(WorkspaceNative.nativeScreen("PremiumColorsScreen", this)));
     }
 
     private void select(String layout) {
@@ -217,16 +224,19 @@ final class WorkspaceScreen extends Screen {
 
     private void join(ServerInfo server) {
         if (!ServerAddress.isValid(server.address)) { status = "This server address is invalid."; return; }
-        Runnable connect = () -> ConnectScreen.connect(new MultiplayerScreen(new TitleScreen()), client,
+        if (client.world != null) client.setScreen(new WorkspaceScreen(this, server));
+        else connect(server);
+    }
+
+    private void connect(ServerInfo server) {
+        ConnectScreen.connect(new MultiplayerScreen(new TitleScreen()), client,
             ServerAddress.parse(server.address), server, false, null);
-        if (client.world != null) {
-            client.setScreen(new ConfirmScreen(approved -> {
-                if (approved) connect.run(); else client.setScreen(this);
-            }, Text.literal("Join " + server.name + "?"),
-                Text.literal("Your current game session will close.")));
-        } else {
-            connect.run();
-        }
+    }
+
+    private void confirmJoin() {
+        int col = (panelWidth - 33) / 2;
+        tile("Join", left + 12, cursor + 25, col, () -> connect(destination));
+        small("Cancel", left + 21 + col, cursor + 27, col, this::close);
     }
 
     private void open(Page next) {
@@ -342,10 +352,15 @@ final class WorkspaceScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fillGradient(0, 0, width, height, 0xEE100B19, 0xF508060F);
-        context.fillGradient(left, top, left + panelWidth, bottom, 0xFF20162E, 0xFF100D1C);
-        context.fill(left, top, left + panelWidth, top + 2, 0xFFB88CFA);
-        context.drawTextWithShadow(textRenderer, getTitle(), left + 12, top + 14, 0xFFF9F2FF);
+        var theme = WorkspacePalette.current();
+        int text = theme.color(0xFFF9F2FF, 0xFFFFF3D9);
+        int muted = theme.color(0xFFCAB6DF, 0xFFD8BC89);
+        context.fillGradient(0, 0, width, height, theme.color(0xEE100B19, 0xEE120D09),
+            theme.color(0xF508060F, 0xF5090705));
+        context.fillGradient(left, top, left + panelWidth, bottom, theme.color(0xFF20162E, 0xFF282013),
+            theme.color(0xFF100D1C, 0xFF17120C));
+        context.fill(left, top, left + panelWidth, top + 2, theme.color(0xFFB88CFA, 0xFFE9B853));
+        context.drawTextWithShadow(textRenderer, getTitle(), left + 12, top + 14, text);
         String subtitle = switch (page) {
             case HOME -> "Client settings and quick actions";
             case PROFILES -> "Saved profiles load automatically on join.";
@@ -353,16 +368,36 @@ final class WorkspaceScreen extends Screen {
             case KEYS -> "Select a binding to change its key.";
             case SERVERS -> "Pick a saved server or enter an address.";
             case LAYOUTS -> "Choose how your modules are arranged.";
+            case CONFIRM_JOIN -> "Your current game session will close.";
         };
-        context.drawTextWithShadow(textRenderer, subtitle, left + 12, top + 29, 0xFFCAB6DF);
+        context.drawTextWithShadow(textRenderer, subtitle, left + 12, top + 29, muted);
+        if (page == Page.CONFIRM_JOIN) {
+            String target = destination.name.equals(destination.address) ? destination.address
+                : destination.name + "  ·  " + destination.address;
+            context.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(target, panelWidth - 24),
+                left + 12, top + 50, text);
+        }
         if (page == Page.LOCKER && client.player != null && panelWidth > 240) {
             int right = left + panelWidth - 10;
             renderAvatar(context, right);
         }
         context.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(status, panelWidth - 83),
-            left + 12, bottom - 15, 0xFFCAB6DF);
+            left + 12, bottom - 15, muted);
+        renderInput(context, theme);
         super.render(context, mouseX, mouseY, delta);
     }
+
+    private void renderInput(DrawContext context, WorkspacePalette theme) {
+        if (input == null) return;
+        // Keep the text field's own padding and cursor by drawing the gold frame behind its vanilla background.
+        input.setEditableColor(theme.color(TextFieldWidget.DEFAULT_EDITABLE_COLOR, 0xFFFFF3D9));
+        if (theme == WorkspacePalette.GOLD) {
+            int x = input.getX(), y = input.getY();
+            int border = input.isFocused() ? 0xFFE9B853 : 0xFF74562B;
+            context.fill(x - 1, y - 1, x + input.getWidth() + 1, y + input.getHeight() + 1, border);
+        }
+    }
+
     private void renderAvatar(DrawContext context, int right) {
         var avatar = client.player;
         var renderer = client.getEntityRenderDispatcher().getRenderer(avatar);

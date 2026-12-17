@@ -187,25 +187,30 @@ final class ModuleCanvas extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fillGradient(0, 0, width, height, 0xD9140E21, 0xED090711);
-        for (String group : order) renderPanel(context, group, mouseX, mouseY);
+        var theme = WorkspacePalette.current();
+        context.fillGradient(0, 0, width, height, theme.color(0xD9140E21, 0xD91B140C),
+            theme.color(0xED090711, 0xED0C0906));
+        for (String group : order) renderPanel(context, group, mouseX, mouseY, theme);
         String hint = !status.isEmpty() ? status : editing
             ? "Drag a panel to move it. Drag its lower-right corner to resize."
             : "Left click: toggle  ·  Right click: settings  ·  Scroll: more modules";
         context.drawCenteredTextWithShadow(textRenderer, textRenderer.trimToWidth(hint, width - 20),
-            width / 2, height - 14, 0xFFD8BFEA);
+            width / 2, height - 14, theme.color(0xFFD8BFEA, 0xFFE5C897));
         super.render(context, mouseX, mouseY, delta);
     }
 
-    private void renderPanel(DrawContext d, String group, int mx, int my) {
+    private void renderPanel(DrawContext d, String group, int mx, int my, WorkspacePalette theme) {
         Rect p = panel(group);
-        d.fillGradient(p.x, p.y, p.x + p.w, p.y + p.h, 0xFF2D2043, 0xFF1A1328);
-        d.fill(p.x, p.y, p.x + p.w, p.y + 2, p.has(mx, my) ? 0xFFC59AFF : 0xFF845FB3);
-        d.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(group, p.w - 10), p.x + 5, p.y + 6, 0xFFF9F2FF);
+        d.fillGradient(p.x, p.y, p.x + p.w, p.y + p.h, theme.color(0xFF2D2043, 0xFF392A17),
+            theme.color(0xFF1A1328, 0xFF1E160D));
+        int edge = p.has(mx, my) ? theme.color(0xFFC59AFF, 0xFFFFDB86) : theme.color(0xFF845FB3, 0xFFAE8139);
+        d.fill(p.x, p.y, p.x + p.w, p.y + 2, edge);
+        d.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(group, p.w - 10), p.x + 5, p.y + 6,
+            theme.color(0xFFF9F2FF, 0xFFFFF3D9));
         d.enableScissor(p.x, p.y + TITLE_HEIGHT, p.x + p.w, p.y + p.h);
         if (hud) {
             d.drawTextWithShadow(textRenderer, group.equals("Info HUD") ? "120 FPS  ·  100 / 64 / 80" : "Player  ·  20 HP",
-                p.x + 5, p.y + TITLE_HEIGHT + 3, 0xFFDBC9EF);
+                p.x + 5, p.y + TITLE_HEIGHT + 3, theme.color(0xFFDBC9EF, 0xFFE5C897));
         } else {
             var modules = groups.get(group);
             int start = Math.min(scroll.getOrDefault(group, 0), Math.max(0, modules.size() - 1));
@@ -214,16 +219,19 @@ final class ModuleCanvas extends Screen {
                 int rowY = p.y + TITLE_HEIGHT + (i - start) * ROW;
                 var module = modules.get(i);
                 boolean on = WorkspaceNative.enabled(module);
-                d.fill(p.x + 3, rowY, p.x + p.w - 3, rowY + ROW - 1, on ? 0xFF382951 : 0xFF211830);
+                int row = on ? theme.color(0xFF382951, 0xFF4A3518) : theme.color(0xFF211830, 0xFF291E12);
+                d.fill(p.x + 3, rowY, p.x + p.w - 3, rowY + ROW - 1, row);
                 d.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(module.name(), p.w - 16),
-                    p.x + 6, rowY + 3, on ? 0xFFF0DFFF : 0xFFBAABC9);
-                d.fill(p.x + p.w - 7, rowY + 4, p.x + p.w - 4, rowY + 8, on ? 0xFF8EE6AB : 0xFF5C4E6C);
+                    p.x + 6, rowY + 3, on ? theme.color(0xFFF0DFFF, 0xFFFFE7B3) : theme.color(0xFFBAABC9, 0xFFCAB79A));
+                d.fill(p.x + p.w - 7, rowY + 4, p.x + p.w - 4, rowY + 8,
+                    on ? 0xFF8EE6AB : theme.color(0xFF5C4E6C, 0xFF6D5738));
             }
         }
         d.disableScissor();
         if (editing) {
-            d.fill(p.x + p.w - 8, p.y + p.h - 2, p.x + p.w - 2, p.y + p.h, 0xFFBA8FFF);
-            d.fill(p.x + p.w - 2, p.y + p.h - 8, p.x + p.w, p.y + p.h, 0xFFBA8FFF);
+            int grip = theme.color(0xFFBA8FFF, 0xFFE9B853);
+            d.fill(p.x + p.w - 8, p.y + p.h - 2, p.x + p.w - 2, p.y + p.h, grip);
+            d.fill(p.x + p.w - 2, p.y + p.h - 8, p.x + p.w, p.y + p.h, grip);
         }
     }
 }

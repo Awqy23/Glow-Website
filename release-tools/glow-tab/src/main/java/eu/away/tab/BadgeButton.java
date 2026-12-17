@@ -53,15 +53,18 @@ final class BadgeButton extends ClickableWidget {
         int w = getWidth();
         int h = getHeight();
         boolean highlight = active && isSelected();
-        int edge = highlight ? 0xFFD8B8FF : primary ? 0xFF8557BD : 0xFF59456F;
-        int top = highlight ? 0xFF683BAC : primary ? 0xFF58358E : 0xFF322641;
-        int bottom = primary ? 0xFF3B215B : 0xFF261C35;
+        var theme = WorkspacePalette.current();
+        int edge = highlight ? theme.color(0xFFD8B8FF, 0xFFFFDB86)
+            : primary ? theme.color(0xFF8557BD, 0xFFB08437) : theme.color(0xFF59456F, 0xFF74562B);
+        int top = highlight ? theme.color(0xFF683BAC, 0xFF74521C)
+            : primary ? theme.color(0xFF58358E, 0xFF604419) : theme.color(0xFF322641, 0xFF352819);
+        int bottom = primary ? theme.color(0xFF3B215B, 0xFF3E2C14) : theme.color(0xFF261C35, 0xFF241A11);
         context.fill(x + 1, y, x + w - 1, y + h, edge);
         context.fill(x, y + 1, x + w, y + h - 1, edge);
         context.fillGradient(x + 1, y + 1, x + w - 1, y + h - 1, top, bottom);
         var text = MinecraftClient.getInstance().textRenderer;
         int textY = y + (h - 8) / 2;
-        int textColor = active ? 0xFFF9F2FF : 0xFFAE9DBC;
+        int textColor = active ? theme.color(0xFFF9F2FF, 0xFFFFF3D9) : theme.color(0xFFAE9DBC, 0xFFB6A587);
         if (checked == null) {
             context.drawCenteredTextWithShadow(text, icon == null ? getMessage() : icon, x + w / 2, textY, textColor);
             return;
@@ -70,10 +73,10 @@ final class BadgeButton extends ClickableWidget {
         context.drawTextWithShadow(text, "Show my badge", x + 8, textY, textColor);
         int right = x + w - 9;
         int switchTop = y + (h - 10) / 2;
-        int track = checked ? 0xFFC89BFF : 0xFF675476;
+        int track = checked ? theme.color(0xFFC89BFF, 0xFFE9B853) : theme.color(0xFF675476, 0xFF6D5738);
         context.fill(right - 23, switchTop + 1, right, switchTop + 9, track);
         context.fill(right - 22, switchTop, right - 1, switchTop + 10, track);
         int thumb = checked ? right - 8 : right - 21;
-        context.fill(thumb, switchTop + 2, thumb + 6, switchTop + 8, 0xFFF9F2FF);
+        context.fill(thumb, switchTop + 2, thumb + 6, switchTop + 8, theme.color(0xFFF9F2FF, 0xFFFFF3D9));
     }
 }
