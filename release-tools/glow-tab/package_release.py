@@ -46,6 +46,11 @@ def package(original: Path, overlay: Path, output: Path, version: str) -> None:
         for name in ("eu/away/tab/GlowTab.class", "assets/glow_tab/font/badges.json",
                      "assets/glow_tab/textures/font/badges.png", metadata["icon"],
                      "assets/glow_tab/textures/gui/glow-halo.png",
+                     "assets/glow_tab/textures/gui/loading-ring.png",
+                     "assets/glow_tab/textures/gui/loading-arc.png",
+                     "assets/glow_tab/textures/gui/home-mountain.png",
+                     "assets/glow_tab/post_effect/world_effects.json",
+                     "assets/glow_tab/shaders/post/world_effects.fsh",
                      *(f"assets/glow_tab/textures/gui/window-{size}.png" for size in (16, 32, 48))):
             assert name in result.namelist()
 

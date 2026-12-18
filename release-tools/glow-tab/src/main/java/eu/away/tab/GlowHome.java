@@ -21,8 +21,8 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 
 public final class GlowHome {
-    private static final Identifier AURORA = Identifier.of("glow_tab", "textures/gui/home-aurora.png");
-    private static final int ART_WIDTH = 1280, ART_HEIGHT = 720;
+    private static final Identifier LANDSCAPE = Identifier.of("glow_tab", "textures/gui/home-mountain.png");
+    private static final int ART_WIDTH = 1440, ART_HEIGHT = 810;
     private static final String EDITION = WorkspaceData.CLIENT ? "Glow Client" : "Glow Cosmetics";
     private static final String EDITION_VERSION = version(WorkspaceData.CLIENT ? "away" : "glow_cosmetics");
 
@@ -180,19 +180,10 @@ public final class GlowHome {
         int dw = (int) Math.ceil(ART_WIDTH * cover), dh = (int) Math.ceil(ART_HEIGHT * cover);
         int x = (w - dw) / 2 + (int) (Math.sin(seconds * .36) * 2 - (mx - w / 2f) / Math.max(1, w) * 5);
         int y = (h - dh) / 2 + (int) (Math.cos(seconds * .31) * 2 - (my - h / 2f) / Math.max(1, h) * 5);
-        draw.drawTexture(RenderPipelines.GUI_TEXTURED, AURORA, x, y, 0, 0,
-            dw, dh, ART_WIDTH, ART_HEIGHT, ART_WIDTH, ART_HEIGHT, gold ? 0xFFFFCFAB : 0xFFFFFFFF);
-        draw.fillGradient(0, 0, w, h, 0x22110B1B, 0x80080611);
-        if (gold) draw.fillGradient(0, 0, w, h, 0x3A382312, 0x27230F04);
-
-        int motes = Math.min(20, w / 20);
-        for (int i = 0; i < motes; i++) {
-            double orbit = seconds * (.012 + i % 4 * .002) + i * .193;
-            int px = 2 + (int) ((w - 4) * (orbit - Math.floor(orbit)));
-            int py = (int) ((.22 + (i * 13 % 47) / 100.0) * h + Math.sin(seconds * .66 + i) * 3);
-            int alpha = 18 + (int) ((Math.sin(seconds * 1.12 + i * 2) + 1) * 26);
-            draw.fill(px, py, px + 1, py + 1, alpha << 24 | (gold ? 0xFFDDA4 : 0xD6B8FF));
-        }
+        draw.drawTexture(RenderPipelines.GUI_TEXTURED, LANDSCAPE, x, y, 0, 0,
+            dw, dh, ART_WIDTH, ART_HEIGHT, ART_WIDTH, ART_HEIGHT, gold ? 0xFFFFE6CC : 0xFFFFFFFF);
+        draw.fillGradient(0, 0, w, h, 0x44121023, 0x750A0B13);
+        if (gold) draw.fillGradient(0, 0, w, h, 0x32281A0B, 0x231A1008);
     }
 
     private static void drawButton(DrawContext draw, MinecraftClient client, ClickableWidget button, int mx, int my,

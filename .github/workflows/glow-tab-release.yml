@@ -35,16 +35,16 @@ jobs:
           3520e988df33fb51ec98b0247db80bfed10ec300baab2df8cfe1370875618c96  inputs/client.jar
           a684d33d5e5bf4c69d2f3ee25c258455182f60320d4afed713864900053fdd31  inputs/cosmetics.jar
           HASHES
-          overlay=release-tools/glow-tab/build/libs/glow-tab-1.0.11.jar
-          python3 release-tools/glow-tab/package_release.py inputs/client.jar "$overlay" release-bin/GlowClient.jar 0.20.45
-          python3 release-tools/glow-tab/package_release.py inputs/cosmetics.jar "$overlay" release-bin/GlowCosmetics.jar 1.6.19
+          overlay=release-tools/glow-tab/build/libs/glow-tab-1.0.12.jar
+          python3 release-tools/glow-tab/package_release.py inputs/client.jar "$overlay" release-bin/GlowClient.jar 0.20.46
+          python3 release-tools/glow-tab/package_release.py inputs/cosmetics.jar "$overlay" release-bin/GlowCosmetics.jar 1.6.20
           sha256sum release-bin/*.jar
       - name: Publish the verified packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          summary='Both editions now use the uploaded Glow logo on the home screen, in the Glow hub and module menu, and as the Minecraft window and mod list icon. This release also includes the existing movable module panels, Freelook, Time Changer, Custom Glint, and Floating Relics.'
+          summary='Both editions now use a rotating loading ring around the Glow logo, plus a home background captured in Minecraft. New modules include Motion Blur, Region Map, Radar, Hotkeys and a labeled local Stats Preview. Glow Cosmetics also adds Weather Notifier and color grading presets.'
           publish() {
             local tag="$1" title="$2" jar="$3" latest="$4"
             local draft has_asset
@@ -64,5 +64,5 @@ jobs:
               gh release edit "$tag" --draft=false --latest="$latest"
             fi
           }
-          publish cosmetics-v1.6.19 'Glow Cosmetics 1.6.19' release-bin/GlowCosmetics.jar false
-          publish v0.20.45 'Glow Client 0.20.45' release-bin/GlowClient.jar true
+          publish cosmetics-v1.6.20 'Glow Cosmetics 1.6.20' release-bin/GlowCosmetics.jar false
+          publish v0.20.46 'Glow Client 0.20.46' release-bin/GlowClient.jar true

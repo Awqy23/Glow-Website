@@ -20,16 +20,29 @@ public final class GlowVisualModules {
         FREELOOK("Freelook", "Camera", "Hold the bound key to orbit your player with the normal collision camera."),
         TIME("Time Changer", "Visuals", "Pick the time shown in your Overworld sky."),
         GLINT("Custom Glint", "Visuals", "Color the enchantment shimmer on items and armor."),
-        RELICS("Floating Relics", "Visuals", "Three points of light orbit your character in third person.");
+        RELICS("Floating Relics", "Visuals", "Three points of light orbit your character in third person."),
+        MOTION_BLUR("Motion Blur", "Visuals", "Adds a directional blur when you turn. HUD and menus stay sharp."),
+        REGION_MAP("Region Map", "HUD", "Open a surface map of loaded terrain with the bound key."),
+        RADAR("Radar", "HUD", "Shows nearby players in line of sight within 32 blocks."),
+        HOTKEYS("Hotkeys", "HUD", "Displays the current Glow shortcuts while you play."),
+        PREVIEW_STATS("Stats Preview", "HUD", "Displays labeled example FPS and ping for local recordings."),
+        WEATHER("Weather Notifier", "Effects", "Shows a message when the weather around you changes.", true),
+        COLOR_GRADE("Color Grading", "Visuals", "Applies a color preset to the 3D world.", true);
 
         final String label;
         final String group;
         final String detail;
+        final boolean cosmeticsOnly;
 
         Feature(String label, String group, String detail) {
+            this(label, group, detail, false);
+        }
+
+        Feature(String label, String group, String detail, boolean cosmeticsOnly) {
             this.label = label;
             this.group = group;
             this.detail = detail;
+            this.cosmeticsOnly = cosmeticsOnly;
         }
 
         boolean enabled() {
@@ -54,6 +67,9 @@ public final class GlowVisualModules {
     static final List<String> TIMES = List.of("Morning", "Noon", "Sunset", "Midnight");
     static final List<String> GLINTS = List.of("Aurora", "Gold", "Ice");
     static final List<String> RELICS = List.of("Violet", "Golden", "Cyan");
+    static final List<String> BLUR = List.of("Subtle", "Medium", "Strong");
+    static final List<String> COLOR_PRESETS = List.of("Warm", "Cool", "Vibrant", "Muted");
+    static final List<String> STAT_PRESETS = List.of("Performance", "Recording", "Low FPS");
     private static final long[] SKY_TIME = {1_000, 6_000, 12_500, 18_000};
     private static final Identifier[] GLINT_TEXTURES = {
         Identifier.of("glow_tab","textures/gui/glint-aurora.png"),
@@ -71,6 +87,7 @@ public final class GlowVisualModules {
     static void register() {
         var category = KeyBinding.Category.create(Identifier.of("glow_tab","visuals"));
         orbitKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.glow.freelook", GLFW.GLFW_KEY_LEFT_ALT, category));
+        GlowNavigation.register(category);
         ClientTickEvents.END_CLIENT_TICK.register(GlowVisualModules::tick);
     }
 

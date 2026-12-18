@@ -1,4 +1,9 @@
 {
   "key.category.glow_tab.visuals": "Glow Visuals",
-  "key.glow.freelook": "Freelook"
+  "key.glow.freelook": "Freelook",
+  "key.glow.region_map": "Region Map",
+  "text.glow.weather.0": "Clear skies",
+  "text.glow.weather.1": "Rain started",
+  "text.glow.weather.2": "Snowfall started",
+  "text.glow.weather.3": "Thunderstorm started"
 }

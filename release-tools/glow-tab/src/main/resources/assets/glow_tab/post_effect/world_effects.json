@@ -1,0 +1,23 @@
+{
+  "targets": { "swap": {} },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "glow_tab:post/world_effects",
+      "inputs": [{ "sampler_name": "In", "target": "minecraft:main", "bilinear": true }],
+      "output": "swap",
+      "uniforms": {
+        "GlowEffects": [{ "name": "MotionGrade", "type": "vec4", "value": [0, 0, 0, 0] }]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [{ "sampler_name": "In", "target": "swap" }],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [{ "name": "ColorModulate", "type": "vec4", "value": [1, 1, 1, 1] }]
+      }
+    }
+  ]
+}

@@ -1,4 +1,9 @@
 {
   "key.category.glow_tab.visuals": "Glow-Visuelles",
-  "key.glow.freelook": "Freelook"
+  "key.glow.freelook": "Freelook",
+  "key.glow.region_map": "Regionskarte",
+  "text.glow.weather.0": "Klarer Himmel",
+  "text.glow.weather.1": "Es regnet",
+  "text.glow.weather.2": "Es schneit",
+  "text.glow.weather.3": "Ein Gewitter zieht auf"
 }

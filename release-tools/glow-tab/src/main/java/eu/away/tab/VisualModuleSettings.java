@@ -32,6 +32,17 @@ final class VisualModuleSettings extends Screen {
             case TIME -> choice("Time", GlowVisualModules.TIMES);
             case GLINT -> choice("Color", GlowVisualModules.GLINTS);
             case RELICS -> choice("Color", GlowVisualModules.RELICS);
+            case MOTION_BLUR -> choice("Strength", GlowVisualModules.BLUR);
+            case COLOR_GRADE -> choice("Preset", GlowVisualModules.COLOR_PRESETS);
+            case PREVIEW_STATS -> choice("Preview", GlowVisualModules.STAT_PRESETS);
+            case REGION_MAP -> {
+                row("Open Region Map", y + 84, false, () -> client.setScreen(new RegionMapScreen(this)));
+                row("Key: " + GlowNavigation.mapKeyLabel(), y + 106, false,
+                    () -> client.setScreen(new KeybindsScreen(this, client.options)));
+            }
+            case HOTKEYS -> row("Open controls", y + 84, false,
+                () -> client.setScreen(new KeybindsScreen(this, client.options)));
+            case RADAR, WEATHER -> {}
         }
     }
 

@@ -110,7 +110,10 @@ final class WorkspaceNative {
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Could not read Glow modules", error);
         }
-        for (var feature : GlowVisualModules.Feature.values()) modules.add(new Module(feature, feature.label, feature.group));
+        for (var feature : GlowVisualModules.Feature.values()) {
+            if (feature.cosmeticsOnly && CLIENT) continue;
+            modules.add(new Module(feature, feature.label, feature.group));
+        }
         return modules;
     }
 
@@ -127,6 +130,12 @@ final class WorkspaceNative {
             case "MUSIC_TEXT" -> "spotify hud";
             case "VIEWMODEL" -> "hand pose";
             case "WAYPOINT" -> "waypoints";
+            case "PREVIEW_STATS" -> "fake stats";
+            case "HAND_GLINT" -> "hand aura";
+            case "SLOW_SWING" -> "swing animation";
+            case "AMBIENT_SPARKS" -> "ambient particles";
+            case "CHARACTER_MODELS" -> "3d character";
+            case "WEAPON_COSMETICS", "KARAMBIT", "BUTTERFLY" -> "cs knife";
             default -> "";
         };
         String searchable = (module.name + " " + module.group + " " + id.replace('_', ' ') + " " + aliases)
@@ -287,6 +296,10 @@ final class WorkspaceNative {
 
     private static void setVisual(Module module, boolean value) {
         if (enabled(module) == value) return;
+        if (module.value instanceof GlowVisualModules.Feature feature) {
+            feature.toggle();
+            return;
+        }
         try {
             if (CLIENT) field("State$Module", "enabled").setBoolean(module.value, value);
             else call("VisualSettings$Effect", "toggle", new Class<?>[0], module.value);

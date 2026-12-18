@@ -50,10 +50,6 @@ public final class GlowBrand {
         }
     }
 
-    public static void drawSplashMark(DrawContext context, int cx, int cy, int radius) {
-        logo(context, cx, cy, Math.clamp(radius * 2, 24, 112));
-    }
-
     static void emblem(DrawContext context, int cx, int cy, int scale, boolean gold, double seconds) {
         int size = 12 * scale;
         int accent = gold ? 0xFFD071 : 0xC68AFD;

@@ -8,7 +8,8 @@ enum WorkspacePalette {
     STANDARD, GOLD;
 
     private static final Method GOLD_THEME = findGoldTheme();
-    private static final Field CUSTOM_HOME = findCustomHome();
+    private static final Field CUSTOM_HOME = option("customTitle", "menuTheme");
+    private static final Field CUSTOM_TRANSITIONS = option("customTransitions", "menuTheme");
     private static final Object TITLE = findTitleMenu();
     private static final Method TITLE_ACCENT = findAccent();
 
@@ -43,9 +44,18 @@ enum WorkspacePalette {
         }
     }
 
-    private static Field findCustomHome() {
+    static boolean customTransitions() {
+        if (current() == GOLD) return true;
+        try {
+            return CUSTOM_TRANSITIONS != null && CUSTOM_TRANSITIONS.getBoolean(null);
+        } catch (IllegalAccessException error) {
+            return false;
+        }
+    }
+
+    private static Field option(String clientField, String cosmeticsField) {
         String type = WorkspaceData.CLIENT ? "eu.away.client.ModuleOptions" : "eu.away.cosmetics.CosmeticSettings";
-        String name = WorkspaceData.CLIENT ? "customTitle" : "menuTheme";
+        String name = WorkspaceData.CLIENT ? clientField : cosmeticsField;
         try {
             Field field = Class.forName(type).getDeclaredField(name);
             field.setAccessible(true);
