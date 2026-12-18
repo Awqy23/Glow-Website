@@ -53,7 +53,7 @@ final class ModuleCanvas extends Screen {
 
     @Override
     protected void init() {
-        button("Back", 7, 7, 39, false, this::close);
+        button("Back", 34, 7, 39, false, this::close);
         button(editing ? "Done" : "Layout", width - 98, 7, 45, editing, () -> {
             if (hud) { close(); return; }
             editing = !editing;
@@ -70,8 +70,8 @@ final class ModuleCanvas extends Screen {
         });
 
         if (!hud) {
-            int searchWidth = Math.min(196, width - 162);
-            var search = new TextFieldWidget(textRenderer, 53, 7, searchWidth, 18, Text.literal("Search modules"));
+            int searchWidth = Math.min(196, width - 186);
+            var search = new TextFieldWidget(textRenderer, 80, 7, searchWidth, 18, Text.literal("Search modules"));
             search.setMaxLength(48);
             search.setText(query);
             search.setPlaceholder(Text.literal("Search modules…"));
@@ -286,6 +286,7 @@ final class ModuleCanvas extends Screen {
         context.fillGradient(0, 0, width, height, theme.color(0xB3100B1C, 0xB3171109),
             theme.color(0xE40A0812, 0xE40C0906));
         context.fill(0, 29, width, 30, theme.color(0xB272508F, 0xB28A6736));
+        GlowBrand.logo(context, 16, 16, 26);
         for (String group : order) if (visible(group)) renderPanel(context, group, mouseX, mouseY, theme);
         if (searching() && matches.isEmpty()) {
             context.drawCenteredTextWithShadow(textRenderer, "No matching modules", width / 2, height / 2,

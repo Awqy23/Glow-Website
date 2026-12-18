@@ -75,33 +75,6 @@ def write_png(path, width, height, rows):
                      + png_chunk(b"IDAT", zlib.compress(data, level=9)) + png_chunk(b"IEND", b""))
 
 
-def window_icon(size):
-    scale = size // 12
-    left = (size - SIZE[0] * scale) // 2
-    top = (size - SIZE[1] * scale) // 2
-    radius = max(3, size // 6)
-    rows = []
-    for y in range(size):
-        row = bytearray()
-        for x in range(size):
-            corner_x = max(radius - x, x - (size - radius - 1), 0)
-            corner_y = max(radius - y, y - (size - radius - 1), 0)
-            distance = corner_x ** 2 + corner_y ** 2
-            if distance > radius ** 2:
-                row.extend((0, 0, 0, 0))
-                continue
-            symbol_x, symbol_y = (x - left) // scale, (y - top) // scale
-            mark = GLOW[symbol_y][symbol_x] if 0 <= symbol_x < SIZE[0] and 0 <= symbol_y < SIZE[1] else "."
-            if mark != ".":
-                row.extend((*VIOLET[mark], 255))
-            elif distance > (radius - 1) ** 2 or x in (0, size - 1) or y in (0, size - 1):
-                row.extend((112, 78, 162, 255))
-            else:
-                row.extend((25 + (size - y) // 4, 17, 47 + (size - y) // 3, 255))
-        rows.append(row)
-    write_png(FONT_ROOT / f"textures/gui/window-{size}.png", size, size, rows)
-
-
 def enchantment_glint(name, tint):
     size = 64
     rows = []
@@ -129,8 +102,6 @@ def main():
         assert len(glyph) == height and all(len(row) == width * 4 for row in glyph)
     out = FONT_ROOT / "textures/font/badges.png"
     write_png(out, width * len(symbols), height, (b"".join(glyph[y] for glyph in symbols) for y in range(height)))
-    for size in (16, 32, 48):
-        window_icon(size)
     enchantment_glint("aurora", (199, 110, 255))
     enchantment_glint("gold", (255, 197, 92))
     enchantment_glint("ice", (92, 207, 255))

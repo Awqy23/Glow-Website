@@ -1,9 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "glow_tab",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "name": "Glow Tab Badges",
   "environment": "client",
+  "icon": "assets/glow_tab/textures/gui/glow-logo.png",
   "entrypoints": { "client": ["eu.away.tab.GlowTab"] },
   "mixins": ["glow_tab.mixins.json"],
   "depends": {

@@ -8,6 +8,7 @@ def package(original: Path, overlay: Path, output: Path, version: str) -> None:
     with ZipFile(original) as base, ZipFile(overlay) as patch, ZipFile(output, "w", ZIP_DEFLATED) as result:
         metadata = json.loads(base.read("fabric.mod.json"))
         metadata["version"] = version
+        metadata["icon"] = "assets/glow_tab/textures/gui/glow-logo.png"
         metadata["entrypoints"]["client"].append("eu.away.tab.GlowTab")
         metadata["mixins"].append({"config": "glow_tab.mixins.json", "environment": "client"})
         client_versions = {
@@ -43,7 +44,9 @@ def package(original: Path, overlay: Path, output: Path, version: str) -> None:
                 original_data = original_data.replace(b"0.20.33", version.encode("ascii"))
             assert result.read(name) == original_data
         for name in ("eu/away/tab/GlowTab.class", "assets/glow_tab/font/badges.json",
-                     "assets/glow_tab/textures/font/badges.png"):
+                     "assets/glow_tab/textures/font/badges.png", metadata["icon"],
+                     "assets/glow_tab/textures/gui/glow-halo.png",
+                     *(f"assets/glow_tab/textures/gui/window-{size}.png" for size in (16, 32, 48))):
             assert name in result.namelist()
 
 

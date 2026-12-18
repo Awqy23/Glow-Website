@@ -3,18 +3,19 @@ package eu.away.tab;
 import java.io.IOException;
 import java.io.InputStream;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.texture.NativeImage;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWImage;
 import org.lwjgl.system.MemoryStack;
 import org.slf4j.LoggerFactory;
 
 public final class GlowBrand {
-    private static final String[] MARK = {
-        "..HHHHH..", ".HLWWWWS.", "HLWSSSS..", "HWL......",
-        "HWL..WWWL", "HWL...HLW", ".HWLLLLWS", "..SSSSSS."
-    };
+    private static final Identifier LOGO = Identifier.of("glow_tab", "textures/gui/glow-logo.png");
+    private static final Identifier SMALL_LOGO = Identifier.of("glow_tab", "textures/gui/window-32.png");
+    private static final Identifier HALO = Identifier.of("glow_tab", "textures/gui/glow-halo.png");
     private static final int[] WINDOW_SIZES = {16, 32, 48};
 
     private GlowBrand() {}
@@ -50,27 +51,26 @@ public final class GlowBrand {
     }
 
     public static void drawSplashMark(DrawContext context, int cx, int cy, int radius) {
-        mark(context, cx, cy, Math.clamp(radius / 5, 2, 8), WorkspacePalette.current() == WorkspacePalette.GOLD);
+        logo(context, cx, cy, Math.clamp(radius * 2, 24, 112));
     }
 
     static void emblem(DrawContext context, int cx, int cy, int scale, boolean gold, double seconds) {
-        int half = scale * 6;
-        int size = half * 2;
-        int accent = gold ? 0xFFD071 : 0xCB9CFF;
-        int pulse = 21 + (int) (9 * Math.sin(seconds * 1.55));
-        for (int halo = 3; halo >= 1; halo--) {
-            int padding = halo * 2;
-            surface(context, cx - half - padding, cy - half - padding, size + padding * 2, size + padding * 2,
-                scale * 3 + padding, (pulse / halo) << 24 | accent);
-        }
-        surface(context, cx - half, cy - half, size, size, scale * 3, 0xCD000000 | accent);
-        surface(context, cx - half + 1, cy - half + 1, size - 2, size - 2, scale * 3 - 1,
-            gold ? 0xF32C1E19 : 0xF1231836);
-        mark(context, cx, cy, scale, gold);
-        int spark = cx + half - scale * 2;
-        int top = cy - half + scale;
-        context.fill(spark - 1, top, spark + 2, top + 1, 0xFF000000 | accent);
-        context.fill(spark, top - 1, spark + 1, top + 2, 0xFFF9EFFF);
+        int size = 12 * scale;
+        int accent = gold ? 0xFFD071 : 0xC68AFD;
+        int alpha = 154 + (int)(38 * Math.sin(seconds * 1.55));
+        texture(context, HALO, cx, cy, size + 8, 256, alpha << 24 | accent);
+        logo(context, cx, cy, size);
+    }
+
+    static void logo(DrawContext context, int cx, int cy, int size) {
+        if (size <= 32) texture(context, SMALL_LOGO, cx, cy, size, 32, 0xFFFFFFFF);
+        else texture(context, LOGO, cx, cy, size, 256, 0xFFFFFFFF);
+    }
+
+    private static void texture(DrawContext context, Identifier asset, int cx, int cy, int size,
+                                int resolution, int color) {
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, asset, cx - size / 2, cy - size / 2,
+            0, 0, size, size, resolution, resolution, resolution, resolution, color);
     }
 
     static void surface(DrawContext draw, int x, int y, int w, int h, int corner, int color) {
@@ -80,25 +80,5 @@ public final class GlowBrand {
             draw.fill(x + inset, y + h - row - 1, x + w - inset, y + h - row, color);
         }
         draw.fill(x, y + corner, x + w, y + h - corner, color);
-    }
-
-    static void mark(DrawContext context, int cx, int cy, int scale, boolean gold) {
-        int x = cx - 9 * scale / 2;
-        int y = cy - 4 * scale;
-        for (int row = 0; row < MARK.length; row++) {
-            for (int col = 0; col < MARK[row].length(); col++) {
-                char tone = MARK[row].charAt(col);
-                int color = switch (tone) {
-                    case 'H' -> gold ? 0xFFFFE6A1 : 0xFFE9D5FF;
-                    case 'W' -> gold ? 0xFFFFC757 : 0xFFDAB3FF;
-                    case 'L' -> gold ? 0xFFE19833 : 0xFFAB76E7;
-                    case 'S' -> gold ? 0xFF906023 : 0xFF7139B3;
-                    default -> 0;
-                };
-                if (color == 0) continue;
-                int left = x + col * scale, top = y + row * scale;
-                context.fill(left, top, left + scale, top + scale, color);
-            }
-        }
     }
 }

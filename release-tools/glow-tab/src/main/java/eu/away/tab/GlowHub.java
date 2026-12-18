@@ -107,7 +107,7 @@ public final class GlowHub extends Screen {
         },
         PREMIUM {
             @Override void draw(DrawContext draw, int x, int y, int color) {
-                GlowBrand.mark(draw, x, y, 2, true);
+                GlowBrand.logo(draw, x, y, 21);
             }
         },
         EMOTES {
