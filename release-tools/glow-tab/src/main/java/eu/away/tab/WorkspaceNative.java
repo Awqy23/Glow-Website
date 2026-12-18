@@ -110,10 +110,33 @@ final class WorkspaceNative {
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Could not read Glow modules", error);
         }
+        for (var feature : GlowVisualModules.Feature.values()) modules.add(new Module(feature, feature.label, feature.group));
         return modules;
     }
 
+    static boolean matches(Module module, String[] parts) {
+        String id = ((Enum<?>) module.value).name();
+        String aliases = switch (id) {
+            case "BRIGHT" -> "fullbright";
+            case "COPY_COORDS" -> "coord snapper";
+            case "COLOR_SATURATION" -> "color grading";
+            case "BLOCK_HIGHLIGHT" -> "block overlay";
+            case "TARGET_RENDER" -> "target esp";
+            case "JUMP_CIRCLES" -> "jump circles rings";
+            case "FPS_BOOSTER" -> "performance";
+            case "MUSIC_TEXT" -> "spotify hud";
+            case "VIEWMODEL" -> "hand pose";
+            case "WAYPOINT" -> "waypoints";
+            default -> "";
+        };
+        String searchable = (module.name + " " + module.group + " " + id.replace('_', ' ') + " " + aliases)
+            .toLowerCase(java.util.Locale.ROOT);
+        for (String part : parts) if (!searchable.contains(part)) return false;
+        return true;
+    }
+
     static boolean enabled(Module module) {
+        if (module.value instanceof GlowVisualModules.Feature feature) return feature.enabled();
         try {
             return CLIENT ? field("State$Module", "enabled").getBoolean(module.value)
                 : (boolean)call("VisualSettings$Effect", "enabled", new Class<?>[0], module.value);
@@ -123,6 +146,10 @@ final class WorkspaceNative {
     }
 
     static void toggle(MinecraftClient client, Module module) {
+        if (module.value instanceof GlowVisualModules.Feature feature) {
+            feature.toggle();
+            return;
+        }
         if (CLIENT) call("ModuleKeys", "toggle", new Class<?>[]{MinecraftClient.class, module.value.getClass()}, null, client, module.value);
         else {
             call("VisualSettings$Effect", "toggle", new Class<?>[0], module.value);
@@ -131,6 +158,10 @@ final class WorkspaceNative {
     }
 
     static void openModuleSettings(MinecraftClient client, Screen parent, Module module) {
+        if (module.value instanceof GlowVisualModules.Feature feature) {
+            client.setScreen(new VisualModuleSettings(parent, feature));
+            return;
+        }
         if (!CLIENT) {
             client.setScreen(nativeScreen("VisualEffectsScreen", parent));
             return;

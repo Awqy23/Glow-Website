@@ -1,5 +1,6 @@
 """Build the 9x8 tab badge font and its restrained metallic shimmer."""
 import json
+import math
 import struct
 import zlib
 from pathlib import Path
@@ -101,6 +102,20 @@ def window_icon(size):
     write_png(FONT_ROOT / f"textures/gui/window-{size}.png", size, size, rows)
 
 
+def enchantment_glint(name, tint):
+    size = 64
+    rows = []
+    for y in range(size):
+        row = bytearray()
+        for x in range(size):
+            wave = (math.sin((2 * x + y) * math.tau / size) + 1) / 2
+            thin = (math.sin((3 * x + 2 * y) * math.tau / size) + 1) / 2
+            value = .10 + .67 * wave ** 3 + .22 * thin ** 9
+            row.extend((*(round(channel * value) for channel in tint), 255))
+        rows.append(row)
+    write_png(FONT_ROOT / f"textures/gui/glint-{name}.png", size, size, rows)
+
+
 def main():
     phases = list(range(0, 14, 2))
     symbols = [icon(GLOW, SILVER)]
@@ -116,6 +131,9 @@ def main():
     write_png(out, width * len(symbols), height, (b"".join(glyph[y] for glyph in symbols) for y in range(height)))
     for size in (16, 32, 48):
         window_icon(size)
+    enchantment_glint("aurora", (199, 110, 255))
+    enchantment_glint("gold", (255, 197, 92))
+    enchantment_glint("ice", (92, 207, 255))
     providers = [{"type": "bitmap", "file": "glow_tab:font/badges.png", "ascent": 7, "height": 8,
                   "chars": ["".join(chr(0xE100 + i) for i in range(len(symbols)))]}]
     (FONT_ROOT / "font").mkdir(parents=True, exist_ok=True)

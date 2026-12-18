@@ -18,7 +18,11 @@
     "ClientHomeMixin",
     "CosmeticsHomeMixin",
     "ClientSplashBrandMixin",
-    "CosmeticsSplashBrandMixin"
+    "CosmeticsSplashBrandMixin",
+    "FreelookMouseMixin",
+    "FreelookCameraMixin",
+    "TimeChangerMixin",
+    "GlintTextureMixin"
   ],
   "injectors": {
     "defaultRequire": 0

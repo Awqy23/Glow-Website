@@ -53,15 +53,38 @@ public final class GlowBrand {
         mark(context, cx, cy, Math.clamp(radius / 5, 2, 8), WorkspacePalette.current() == WorkspacePalette.GOLD);
     }
 
+    static void emblem(DrawContext context, int cx, int cy, int scale, boolean gold, double seconds) {
+        int half = scale * 6;
+        int size = half * 2;
+        int accent = gold ? 0xFFD071 : 0xCB9CFF;
+        int pulse = 21 + (int) (9 * Math.sin(seconds * 1.55));
+        for (int halo = 3; halo >= 1; halo--) {
+            int padding = halo * 2;
+            surface(context, cx - half - padding, cy - half - padding, size + padding * 2, size + padding * 2,
+                scale * 3 + padding, (pulse / halo) << 24 | accent);
+        }
+        surface(context, cx - half, cy - half, size, size, scale * 3, 0xCD000000 | accent);
+        surface(context, cx - half + 1, cy - half + 1, size - 2, size - 2, scale * 3 - 1,
+            gold ? 0xF32C1E19 : 0xF1231836);
+        mark(context, cx, cy, scale, gold);
+        int spark = cx + half - scale * 2;
+        int top = cy - half + scale;
+        context.fill(spark - 1, top, spark + 2, top + 1, 0xFF000000 | accent);
+        context.fill(spark, top - 1, spark + 1, top + 2, 0xFFF9EFFF);
+    }
+
+    static void surface(DrawContext draw, int x, int y, int w, int h, int corner, int color) {
+        for (int row = 0; row < corner; row++) {
+            int inset = corner - row;
+            draw.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
+            draw.fill(x + inset, y + h - row - 1, x + w - inset, y + h - row, color);
+        }
+        draw.fill(x, y + corner, x + w, y + h - corner, color);
+    }
+
     static void mark(DrawContext context, int cx, int cy, int scale, boolean gold) {
         int x = cx - 9 * scale / 2;
         int y = cy - 4 * scale;
-        int edge = gold ? 0xFFEAB755 : 0xFFC59AF9;
-        for (int i = 4; i > 0; i--) {
-            int pad = i * Math.max(1, scale / 2);
-            context.fill(x - pad, y - pad, x + 9 * scale + pad, y + 8 * scale + pad,
-                (20 - i * 3) << 24 | edge & 0xFFFFFF);
-        }
         for (int row = 0; row < MARK.length; row++) {
             for (int col = 0; col < MARK[row].length(); col++) {
                 char tone = MARK[row].charAt(col);

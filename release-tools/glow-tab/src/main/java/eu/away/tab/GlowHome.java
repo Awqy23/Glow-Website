@@ -25,7 +25,6 @@ public final class GlowHome {
     private static final int ART_WIDTH = 1280, ART_HEIGHT = 720;
     private static final String EDITION = WorkspaceData.CLIENT ? "Glow Client" : "Glow Cosmetics";
     private static final String EDITION_VERSION = version(WorkspaceData.CLIENT ? "away" : "glow_cosmetics");
-    private static final String GAME_VERSION = version("minecraft");
 
     private static final Map<ClickableWidget, Float> hover = new IdentityHashMap<>();
     private static final List<ClickableWidget> primary = new ArrayList<>();
@@ -33,7 +32,7 @@ public final class GlowHome {
     private static List<ClickableWidget> lastButtons = List.of();
     private static Screen current;
     private static ClickableWidget credits;
-    private static int panelX, panelWidth, brandY;
+    private static int brandY, brandSize;
     private static int lastWidth, lastHeight;
     private static long lastFrame;
 
@@ -78,27 +77,20 @@ public final class GlowHome {
         int accent = WorkspacePalette.titleAccent(theme.color(0xFFC391FF, 0xFFE9B853));
         drawScene(context, width, height, mx, my, animation, gold);
 
-        int brandSize = height < 157 ? 2 : 3;
-        int brandCenter = brandY + 4 * brandSize;
-        GlowBrand.mark(context, panelX + 5 * brandSize, brandCenter, brandSize, gold);
-        int titleX = panelX + 12 * brandSize + 4;
+        int center = width / 2;
+        int markCenter = brandY + 6 * brandSize;
+        GlowBrand.emblem(context, center, markCenter, brandSize, gold, animation);
         var matrices = context.getMatrices();
         matrices.pushMatrix();
         try {
-            matrices.translate(titleX, brandY + 3);
-            float scale = brandSize == 2 ? 1.15f : 1.52f;
+            matrices.translate(center, markCenter + 7 * brandSize + 4);
+            float scale = height < 205 ? 1f : 1.28f;
             matrices.scale(scale, scale);
-            context.drawTextWithShadow(client.textRenderer, Text.literal(EDITION).formatted(Formatting.BOLD), 0, 0,
-                0xFFFAF5FF);
+            var title = Text.literal(EDITION).formatted(Formatting.BOLD);
+            context.drawCenteredTextWithShadow(client.textRenderer, title, 0, 0, 0xFFFAF5FF);
         } finally {
             matrices.popMatrix();
         }
-        if (brandSize > 2) {
-            context.drawTextWithShadow(client.textRenderer, "Minecraft " + GAME_VERSION, titleX, brandY + 19,
-                theme.color(0xFFC7B7DD, 0xFFE3CD9C));
-        }
-        context.fill(panelX, brandY + 8 * brandSize + 5, panelX + panelWidth,
-            brandY + 8 * brandSize + 6, 0x58000000 | accent & 0xFFFFFF);
 
         for (var button : primary) drawButton(context, client, button, mx, my, true, ease, accent, gold);
         for (var button : secondary) drawButton(context, client, button, mx, my, false, ease, accent, gold);
@@ -109,7 +101,7 @@ public final class GlowHome {
         }
         String version = EDITION_VERSION.isBlank() ? EDITION : EDITION + " " + EDITION_VERSION;
         context.drawTextWithShadow(client.textRenderer, client.textRenderer.trimToWidth(version, width / 2 - 11),
-            panelX, height - 12, theme.color(0xFFBAA9D0, 0xFFD8BC89));
+            8, height - 12, theme.color(0xFFBAA9D0, 0xFFD8BC89));
     }
 
     private static void layout(Screen screen, List<ClickableWidget> buttons) {
@@ -127,30 +119,49 @@ public final class GlowHome {
             String key = button.getMessage().getContent() instanceof TranslatableTextContent content
                 ? content.getKey() : "";
             switch (key) {
-                case "menu.singleplayer", "menu.multiplayer", "menu.playdemo" -> primary.add(button);
+                case "menu.singleplayer", "menu.multiplayer", "menu.online", "menu.options", "menu.quit", "menu.playdemo"
+                    -> primary.add(button);
                 case "title.credits" -> credits = button;
                 default -> secondary.add(button);
             }
         }
 
-        int width = screen.width, height = screen.height;
-        panelX = width < 285 ? 8 : Math.clamp(width / 14, 14, 42);
-        panelWidth = width < 285 ? width - 16 : Math.min(247, Math.max(Math.min(190, width - panelX - 10), width * 44 / 100));
-        int rows = primary.size() + (secondary.size() + 1) / 2;
-        int available = height - 17;
-        int header = height < 157 ? 24 : 34;
-        brandY = Math.max(4, Math.min(height / 10, available - header - rows * 11));
-        int start = brandY + header;
-        int step = Math.clamp((available - start) / Math.max(1, rows), 10, 25);
-        int buttonHeight = step - (step < 14 ? 1 : 4);
-        int half = (panelWidth - 5) / 2;
-        for (int i = 0; i < primary.size(); i++) {
-            position(primary.get(i), panelX, start + i * step, panelWidth, buttonHeight);
+        // Keep the game routes in a fixed order even when another mod inserts title buttons.
+        var routes = List.of("menu.singleplayer", "menu.playdemo", "menu.multiplayer", "menu.online", "menu.options", "menu.quit");
+        primary.sort(java.util.Comparator.comparingInt(button -> routes.indexOf(
+            ((TranslatableTextContent) button.getMessage().getContent()).getKey())));
+        for (var it = secondary.iterator(); it.hasNext();) {
+            var button = it.next();
+            if (button.getMessage().getString().equals("Glow menu")) {
+                primary.add(button);
+                it.remove();
+                break;
+            }
         }
-        int secondaryTop = start + primary.size() * step;
+        int width = screen.width, height = screen.height;
+        int panelWidth = Math.min(width - 16, Math.clamp(width / 4, 116, 188));
+        int panelX = (width - panelWidth) / 2;
+        int columns = Math.min(3, Math.max(1, (width - 16) / 100));
+        int utilityRows = (secondary.size() + columns - 1) / columns;
+        int utilityHeight = utilityRows == 0 ? 0 : utilityRows * 14 + 2;
+        int freeHeight = height - 18 - utilityHeight;
+        brandSize = Math.clamp((freeHeight - primary.size() * 13 - 21) / 15, 2, 6);
+        int header = 13 * brandSize + 20;
+        int step = Math.clamp((freeHeight - header - 16) / Math.max(1, primary.size()), 9, 22);
+        int clusterHeight = header + primary.size() * step;
+        brandY = Math.max(5, (freeHeight - clusterHeight) / 2);
+        int start = brandY + header;
+        for (int i = 0; i < primary.size(); i++) {
+            position(primary.get(i), panelX, start + i * step, panelWidth, step - 3);
+        }
+
+        int cell = Math.min(110, (width - 20 - (columns - 1) * 4) / columns);
+        int utilityTop = height - 16 - utilityHeight;
         for (int i = 0; i < secondary.size(); i++) {
-            position(secondary.get(i), panelX + i % 2 * (half + 5), secondaryTop + i / 2 * step,
-                half, buttonHeight);
+            int inRow = Math.min(columns, secondary.size() - i / columns * columns);
+            int rowWidth = inRow * cell + (inRow - 1) * 4;
+            int x = (width - rowWidth) / 2 + i % columns * (cell + 4);
+            position(secondary.get(i), x, utilityTop + i / columns * 14, cell, 12);
         }
         if (credits != null) {
             int length = Math.min(width / 2 - 8, credits.getWidth());
@@ -171,13 +182,13 @@ public final class GlowHome {
         int y = (h - dh) / 2 + (int) (Math.cos(seconds * .31) * 2 - (my - h / 2f) / Math.max(1, h) * 5);
         draw.drawTexture(RenderPipelines.GUI_TEXTURED, AURORA, x, y, 0, 0,
             dw, dh, ART_WIDTH, ART_HEIGHT, ART_WIDTH, ART_HEIGHT, gold ? 0xFFFFCFAB : 0xFFFFFFFF);
-        draw.fillGradient(0, 0, w, h, 0x20110B1B, 0x9C080611);
+        draw.fillGradient(0, 0, w, h, 0x22110B1B, 0x80080611);
         if (gold) draw.fillGradient(0, 0, w, h, 0x3A382312, 0x27230F04);
 
         int motes = Math.min(20, w / 20);
         for (int i = 0; i < motes; i++) {
             double orbit = seconds * (.012 + i % 4 * .002) + i * .193;
-            int px = w / 2 + (int) ((w / 2 - 2) * (orbit - Math.floor(orbit)));
+            int px = 2 + (int) ((w - 4) * (orbit - Math.floor(orbit)));
             int py = (int) ((.22 + (i * 13 % 47) / 100.0) * h + Math.sin(seconds * .66 + i) * 3);
             int alpha = 18 + (int) ((Math.sin(seconds * 1.12 + i * 2) + 1) * 26);
             draw.fill(px, py, px + 1, py + 1, alpha << 24 | (gold ? 0xFFDDA4 : 0xD6B8FF));
@@ -192,28 +203,34 @@ public final class GlowHome {
         float old = hover.getOrDefault(button, 0f);
         float glow = old + ((focused ? 1f : 0f) - old) * ease;
         hover.put(button, glow);
-        int base = gold ? 0xFF6D4B2B : 0xFF59436F;
-        int line = lerp(base, accent, .10f + .9f * glow);
+        int radius = main ? Math.min(5, h / 3) : 2;
+        int edge = lerp(gold ? 0xC7745430 : 0xC771538B, accent, .15f + .85f * glow);
+        int surface = gold ? 0xE6271C15 : 0xE41E152B;
         if (glow > .03f) {
-            int intensity = (int) (glow * 56);
-            for (int band = 3; band > 0; band--) {
-                int color = (intensity / band) << 24 | accent & 0xFFFFFF;
-                draw.fill(x - band, y - band, x + w + band, y + h + band, color);
+            for (int pad = 3; pad >= 1; pad--) {
+                int light = (int) (glow * 23 / pad) << 24 | accent & 0xFFFFFF;
+                GlowBrand.surface(draw, x - pad, y - pad, w + pad * 2, h + pad * 2, radius + pad, light);
             }
         }
-        draw.fill(x, y, x + w, y + h, line);
-        int top = gold ? (main ? 0xE545301B : 0xEA291C13) : (main ? 0xE533244A : 0xEA1D172B);
-        int bottom = gold ? 0xEC1E160D : 0xEC151020;
-        int tint = lerp(top, 0xFF000000 | accent & 0xFFFFFF, glow * .25f);
-        draw.fillGradient(x + 1, y + 1, x + w - 1, y + h - 1, tint, bottom);
-        if (main) {
-            draw.fill(x + 1, y + 2, x + 3, y + h - 2, line);
-            draw.drawTextWithShadow(client.textRenderer, "›", x + w - 10, y + (h - 8) / 2, line);
+        GlowBrand.surface(draw, x, y, w, h, radius, edge);
+        GlowBrand.surface(draw, x + 1, y + 1, w - 2, h - 2, Math.max(1, radius - 1),
+            lerp(surface, accent, glow * .26f));
+        int color = button.active ? lerp(0xFFDCCFE9, 0xFFFFF6FF, .38f + glow * .62f) : 0xFFAB9FB6;
+        var font = client.textRenderer;
+        String label = button.getMessage().getString();
+        int measured = font.getWidth(label);
+        float scale = Math.clamp((w - 8f) / Math.max(1, measured), .75f, 1f);
+        int fittedWidth = (int) ((w - 8) / scale);
+        if (measured > fittedWidth) label = font.trimToWidth(label, fittedWidth - font.getWidth("…")) + "…";
+        var matrices = draw.getMatrices();
+        matrices.pushMatrix();
+        try {
+            matrices.translate(x + w / 2f, y + (h - 8 * scale) / 2);
+            matrices.scale(scale, scale);
+            draw.drawCenteredTextWithShadow(font, label, 0, 0, color);
+        } finally {
+            matrices.popMatrix();
         }
-        int color = button.active ? lerp(0xFFEDE4F9, 0xFFFFF6FF, glow) : 0xFFAB9FB6;
-        int inset = main ? 8 : 5;
-        drawFitted(draw, client, button.getMessage().getString(), x + inset, y + (h - 8) / 2,
-            w - inset * 2 - (main ? 8 : 0), color);
     }
 
     private static void drawFitted(DrawContext draw, MinecraftClient client, String label, int x, int y, int width, int color) {
