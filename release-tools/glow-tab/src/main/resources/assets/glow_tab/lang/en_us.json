@@ -5,5 +5,9 @@
   "text.glow.weather.0": "Clear skies",
   "text.glow.weather.1": "Rain started",
   "text.glow.weather.2": "Snowfall started",
-  "text.glow.weather.3": "Thunderstorm started"
+  "text.glow.weather.3": "Thunderstorm started",
+  "text.glow.staff.joined": "Staff joined",
+  "text.glow.staff.left": "Staff left",
+  "text.glow.staff.changed": "Staff roster updated",
+  "text.glow.staff.multiple": "%s joined · %s left"
 }

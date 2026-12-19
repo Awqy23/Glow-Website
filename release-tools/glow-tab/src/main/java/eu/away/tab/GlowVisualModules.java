@@ -25,6 +25,7 @@ public final class GlowVisualModules {
         REGION_MAP("Region Map", "HUD", "Open a surface map of loaded terrain with the bound key."),
         RADAR("Radar", "HUD", "Shows nearby players in line of sight within 32 blocks."),
         HOTKEYS("Hotkeys", "HUD", "Displays the current Glow shortcuts while you play."),
+        STAFF_LIST("Staff List", "HUD", "Premium HUD for the staff roster published by this server."),
         PREVIEW_STATS("Stats Preview", "HUD", "Displays labeled example FPS and ping for local recordings."),
         WEATHER("Weather Notifier", "Effects", "Shows a message when the weather around you changes.", true),
         COLOR_GRADE("Color Grading", "Visuals", "Applies a color preset to the 3D world.", true);
@@ -46,10 +47,12 @@ public final class GlowVisualModules {
         }
 
         boolean enabled() {
-            return WorkspaceData.current.moduleOptions.getOrDefault(name(), 0) > 0;
+            return (this != STAFF_LIST || HubAccount.premium())
+                && WorkspaceData.current.moduleOptions.getOrDefault(name(), 0) > 0;
         }
 
         void toggle() {
+            if (this == STAFF_LIST && !HubAccount.premium()) return;
             WorkspaceData.current.moduleOptions.put(name(), enabled() ? 0 : 1);
             WorkspaceData.save();
         }
@@ -88,6 +91,7 @@ public final class GlowVisualModules {
         var category = KeyBinding.Category.create(Identifier.of("glow_tab","visuals"));
         orbitKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.glow.freelook", GLFW.GLFW_KEY_LEFT_ALT, category));
         GlowNavigation.register(category);
+        StaffRosterHud.register();
         ClientTickEvents.END_CLIENT_TICK.register(GlowVisualModules::tick);
     }
 

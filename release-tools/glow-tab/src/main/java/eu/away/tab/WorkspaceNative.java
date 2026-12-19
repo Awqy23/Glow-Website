@@ -156,6 +156,10 @@ final class WorkspaceNative {
 
     static void toggle(MinecraftClient client, Module module) {
         if (module.value instanceof GlowVisualModules.Feature feature) {
+            if (feature == GlowVisualModules.Feature.STAFF_LIST && !HubAccount.premium()) {
+                client.setScreen(new VisualModuleSettings(client.currentScreen, feature));
+                return;
+            }
             feature.toggle();
             return;
         }

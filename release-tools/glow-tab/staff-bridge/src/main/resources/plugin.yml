@@ -1,0 +1,27 @@
+name: GlowStaffBridge
+version: 1.0.0
+main: eu.away.staffbridge.GlowStaffBridge
+api-version: '1.21.11'
+description: Shares an explicitly authorized server-local staff roster with Glow clients.
+permissions:
+  glowstaffbridge.view:
+    description: Receive the published staff roster on this server.
+    default: op
+  glowstaffbridge.hidden:
+    description: Keep your presence out of the roster and notifications.
+    default: false
+  glowstaffbridge.publish.owner:
+    description: Publish your presence as Owner to authorized viewers.
+    default: false
+  glowstaffbridge.publish.admin:
+    description: Publish your presence as Admin to authorized viewers.
+    default: false
+  glowstaffbridge.publish.moderator:
+    description: Publish your presence as Mod to authorized viewers.
+    default: false
+  glowstaffbridge.publish.helper:
+    description: Publish your presence as Helper to authorized viewers.
+    default: false
+  glowstaffbridge.publish.staff:
+    description: Publish your presence as Staff to authorized viewers.
+    default: false

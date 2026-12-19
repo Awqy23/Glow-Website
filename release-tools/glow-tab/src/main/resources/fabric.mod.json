@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "glow_tab",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "name": "Glow Tab Badges",
   "environment": "client",
   "icon": "assets/glow_tab/textures/gui/glow-logo.png",

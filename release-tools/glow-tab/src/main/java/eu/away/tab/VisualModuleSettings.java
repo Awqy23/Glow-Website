@@ -22,6 +22,11 @@ final class VisualModuleSettings extends Screen {
         x = (width - w) / 2;
         y = Math.max(6, (height - 135) / 2);
         addDrawableChild(new BadgeButton(x + w - 52, y + 8, 43, 18, "Back", false, this::close));
+        if (feature == GlowVisualModules.Feature.STAFF_LIST && !HubAccount.premium()) {
+            row("Glow Premium", y + 59, true,
+                () -> client.setScreen(new GlowHubSection(this, GlowHubSection.Page.PREMIUM)));
+            return;
+        }
         row(feature.enabled() ? "Enabled" : "Disabled", y + 59, true, () -> {
             feature.toggle();
             clearAndInit();
@@ -42,6 +47,14 @@ final class VisualModuleSettings extends Screen {
             }
             case HOTKEYS -> row("Open controls", y + 84, false,
                 () -> client.setScreen(new KeybindsScreen(this, client.options)));
+            case STAFF_LIST -> {
+                row("Move HUD", y + 84, false, () -> client.setScreen(new StaffHudEditor(this)));
+                row(StaffRosterHud.notices() ? "Join / leave alerts: On" : "Join / leave alerts: Off",
+                    y + 106, false, () -> {
+                        StaffRosterHud.toggleNotices();
+                        clearAndInit();
+                    });
+            }
             case RADAR, WEATHER -> {}
         }
     }

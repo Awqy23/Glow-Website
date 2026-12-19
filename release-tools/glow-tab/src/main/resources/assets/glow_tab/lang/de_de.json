@@ -5,5 +5,9 @@
   "text.glow.weather.0": "Klarer Himmel",
   "text.glow.weather.1": "Es regnet",
   "text.glow.weather.2": "Es schneit",
-  "text.glow.weather.3": "Ein Gewitter zieht auf"
+  "text.glow.weather.3": "Ein Gewitter zieht auf",
+  "text.glow.staff.joined": "Teammitglied beigetreten",
+  "text.glow.staff.left": "Teammitglied gegangen",
+  "text.glow.staff.changed": "Team-Liste aktualisiert",
+  "text.glow.staff.multiple": "%s beigetreten · %s gegangen"
 }
